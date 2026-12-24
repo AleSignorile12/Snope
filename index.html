@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snope, a snowboard game you can play right here</title>
+<meta name="description" content="A cozy pixel-art snowboard and ski game. Carve through the gates, land a backflip, then sit down and look at the mountain. Play in your browser.">
+<meta name="theme-color" content="#1c1533">
+<link rel="canonical" href="https://snope.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://snope.pages.dev/">
+<meta property="og:title" content="Snope">
+<meta property="og:description" content="A cozy snowboard and ski game that runs in your browser. Take the long way down.">
+<meta property="og:image" content="https://snope.pages.dev/thumbnail.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Snope logo on a wooden sign, next to a snowboarder in a red jacket grabbing the board in front of sunset mountains">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://snope.pages.dev/thumbnail.png">
+<link rel="icon" type="image/svg+xml" href="./brand/icon-day.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="./brand/icon-night.svg" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="./brand/icon-day.png">
+<link rel="preload" href="./brand/fonts/snope-wide.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="./brand/fonts/tektur.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/site/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="arrow" viewBox="0 0 7 7" shape-rendering="crispEdges"><path d="M3 0h1v1h1v1h1v1h1v1H4v3H3V4H0V3h1V2h1V1h1z"/></symbol></svg>
+<script>if (scrollY < 40 && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.className = 'intro'</script>
+<canvas id="goo" aria-hidden="true" popover="manual"></canvas>
+<div class="bar">
+  <nav class="top" aria-label="Page">
+    <a href="#hours">Places</a><a href="#controls">Controls</a><a href="#boards">Gear</a><a href="#outfits">Outfits</a><a href="#next">Coming</a>
+  </nav>
+  <div class="tools"><div class="seg" role="group" aria-label="Landscape"><button data-place="alps">Alps</button><button data-place="japan">Japan</button><button data-place="norway">Norway</button><button data-place="patagonia">Patagonia</button></div><div class="seg" role="group" aria-label="Time of day"><button data-time="day">Day</button><button data-time="golden">Golden hour</button><button data-time="night">Night</button></div></div>
+</div>
+<main>
+  <div class="lift" id="top"><div class="liftpin">
+  <div class="hill" aria-hidden="true"><i class="wire"></i><img src="./brand/gondola-far.svg" alt=""><img src="./brand/gondola-far.svg" alt=""></div>
+  <div class="car">
+  <section class="hero" id="hero" aria-label="The mountain">
+    <canvas id="view" role="img" aria-label="A rider in a red jacket, seen from behind, going down a snowy valley past trees, cabins and red and blue slalom gates"></canvas>
+    <canvas id="curtain" aria-hidden="true"></canvas>
+    <div id="pad" tabindex="-1"></div>
+    <div id="knob" hidden aria-hidden="true"></div>
+
+    <div class="sign">
+      <div class="plate">
+        <h1><img src="./brand/wordmark-snow.svg" id="mark" width="348" height="114" alt="Snope"></h1>
+        <p>A snowboard and ski game that runs in this page. Ride from the summit to the village, leave the run, and see what’s out there.</p>
+        <div class="row"><button class="go" data-play><span class="t">Play</span></button><button class="quiet" id="hold" title="Stop or start the moving picture"><i class="pp" aria-hidden="true"><b></b><b></b></i><span class="t">Freeze</span></button></div>
+        <p class="status" id="status" role="status"></p>
+      </div>
+      <i></i><i></i>
+    </div>
+
+    <a id="down" href="#hours">Scroll down<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <button class="quiet" id="skip" hidden><span class="t">Skip intro</span></button>
+
+    <div class="hud" id="hud" hidden>
+      <dl><div><dt>Points</dt><dd id="points">0</dd></div><div><dt>Gates<span class="wide"> in a row</span></dt><dd id="gates">0</dd></div><div><dt>Metres</dt><dd id="metres">0</dd></div><div><dt>Found</dt><dd id="found">0/10</dd></div></dl>
+      <button id="pause" aria-label="Pause">Pause</button>
+      <div id="toast" aria-live="polite"></div>
+      <div id="hints">
+        <p class="keys"><span><kbd><svg class="l"><use href="#arrow"/></svg></kbd><kbd><svg class="r"><use href="#arrow"/></svg></kbd> steer</span><span><kbd>Space</kbd> hold, then let go to jump</span><span><kbd>Esc</kbd> pause</span></p>
+        <p class="touch"><span>Left thumb: drag to steer</span><span>Right thumb: hold, then let go to jump</span></p>
+      </div>
+    </div>
+  </section>
+  <div id="cabin" aria-hidden="true"><i></i><img src="./brand/gondola.svg" alt=""></div>
+  </div>
+  <div class="arrive" id="arrive"><div><h2>The whole mountain fits in this page</h2><p>That was the game itself, running live. Keep going down for the places, the controls and the gear.</p></div><button class="go" data-play><span class="t">Hop back in</span></button></div>
+  </div></div>
+
+  <section class="hours" id="hours" aria-labelledby="hours-h">
+    <div class="pin">
+      <canvas role="img" aria-label="The live ride. Scrolling moves it from day through golden hour to night"></canvas><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas>
+      <div class="caption"><h2 id="hours-h">Four mountains, three kinds of light</h2><div class="seg" role="group" aria-label="Landscape"><button data-place="alps">Alps</button><button data-place="japan">Japan</button><button data-place="norway">Norway</button><button data-place="patagonia">Patagonia</button></div><p id="place-note"></p><button class="go" data-play data-hour><span class="t">Ride by day</span></button></div>
+    </div>
+  </section>
+
+  <section class="controls" id="controls" aria-labelledby="controls-h">
+    <div class="wrap golden">
+      <div>
+        <h2 id="controls-h">A few keys, then make a mess</h2>
+        <p class="lead">Press the keys now if you like. They’ll move. The mountain only listens once you’re riding.</p>
+        <table>
+          <thead><tr><th scope="col">Press</th><th scope="col">On the snow</th><th scope="col">In the air</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><kbd data-key="left"><svg class="l" role="img" aria-label="Left arrow"><use href="#arrow"/></svg></kbd><kbd data-key="right"><svg class="r" role="img" aria-label="Right arrow"><use href="#arrow"/></svg></kbd></th><td>Steer</td><td>Spin</td></tr>
+            <tr><th scope="row"><kbd data-key="faster"><svg role="img" aria-label="Up arrow"><use href="#arrow"/></svg></kbd></th><td>Tuck and go faster</td><td>Front flip</td></tr>
+            <tr><th scope="row"><kbd data-key="slower"><svg class="d" role="img" aria-label="Down arrow"><use href="#arrow"/></svg></kbd></th><td>Slow down. Hold it to stop and sit, then move the mouse to look around</td><td>Backflip</td></tr>
+            <tr><th scope="row"><kbd data-key="jump" class="wide">Space</kbd></th><td>Hold to crouch, let go to jump</td><td>Press again for style</td></tr>
+            <tr><th scope="row"><kbd data-key="grab" class="wide">Shift</kbd></th><td></td><td>Grab. Arrows choose which one</td></tr>
+          </tbody>
+        </table>
+        <p>A, S, D and W work too. Esc or P pauses.</p>
+        <button class="quiet" data-tricks><span class="t">See all the tricks</span></button>
+      </div>
+      <div class="phone-side">
+        <div class="phone" role="img" aria-label="A phone held sideways. The left half steers, the right half jumps."><span class="stick"></span><span class="thumb"></span></div>
+        <h3>On a phone</h3>
+        <p>Drag anywhere on the left half to steer. Hold the right half to crouch and let go to jump. In the air, touch low on the right to grab and high for style. The left thumb spins, flips and picks the grab. While you sit, drag the upper part of the screen to look around.</p>
+        <h3>Off the run</h3>
+        <p>You can ride anywhere. Tall gold flags mark things worth finding, signposts show the side runs, and the map is in the pause menu.</p>
+        <h3>Points</h3>
+        <p>Gates are worth more the longer you go without missing one. Bigger tricks pay better, if you land them. Land another soon after and it pays double.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gear" id="boards" aria-labelledby="gear-h">
+    <div class="gearpin">
+      <div class="show">
+        <canvas id="gear" role="img" aria-label="Your board or skis. Scrolling turns them, takes them apart and puts them back together. Drag up or down to turn them over"></canvas>
+        <div class="tags" aria-hidden="true"><span>Bindings</span><span>Top sheet</span><span>Wood core</span><span>Steel edges</span><span>Base</span></div>
+      </div>
+      <div class="step on">
+        <h2 id="gear-h">Two ways down</h2>
+        <p class="lead">Stand sideways on a snowboard, or face the slope on skis with poles in your hands.</p>
+        <div class="seg" role="group" aria-label="What you ride"><button data-ride="board">Snowboard</button><button data-ride="skis">Skis</button></div>
+      </div>
+      <div class="step">
+        <h2>Pick yours. It comes with you</h2>
+        <p class="lead">Every design comes as a board and as skis. Each has its own tricks.</p>
+        <div class="seg" role="group" aria-label="What you ride"><button data-ride="board">Snowboard</button><button data-ride="skis">Skis</button></div>
+        <div class="picks" id="picks" role="radiogroup" aria-label="Design"></div>
+        <div class="row"><button class="quiet" data-wardrobe><span class="t">Wardrobe</span></button><button class="quiet" id="turn"><span class="t">Turn it over</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fits" id="outfits" aria-labelledby="fits-h">
+    <div class="fits-show"><canvas id="fits" tabindex="0" role="img" aria-label="Your rider jumping in the outfit you picked. Drag, or press the left and right arrows, to turn them"></canvas></div>
+    <div class="fits-text">
+      <h2 id="fits-h">Nobody up here knows you</h2>
+      <p class="lead">So wear what you like. What you put on here is what you ride in.</p>
+      <div class="seg" role="group" aria-label="What you ride"><button data-ride="board">Snowboard</button><button data-ride="skis">Skis</button></div>
+      <div id="fit-row" role="group" aria-label="Outfits"></div>
+      <p id="fit-says" role="status">Five to start with. The wardrobe has everything they’re made of, in twelve colours.</p>
+      <div class="row"><button class="go" data-wardrobe><span class="t">Open the wardrobe</span></button><button class="quiet" id="fits-random"><span class="t">Surprise me</span></button></div>
+    </div>
+  </section>
+
+  <section class="next" id="next" aria-labelledby="next-h">
+    <div class="wrap">
+      <h2 id="next-h">The next gates on the course</h2>
+      <ol class="course" aria-label="Being made, not in the game yet">
+        <li><button data-line="Turns up now and then, asks to come along, and sits next to you."><span class="flag"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1h-2zM9 0h2v1h-2zM1 1h3v1h-3zM8 1h3v1h-3zM1 2h10v1h-10zM0 3h12v1h-12zM0 4h2v1h-2zM4 4h4v1h-4zM10 4h2v1h-2zM0 5h2v1h-2zM4 5h4v1h-4zM10 5h2v1h-2zM0 6h12v1h-12zM0 7h5v1h-5zM7 7h5v1h-5zM1 8h10v1h-10zM1 10h3v1h-3zM8 10h3v1h-3z"/></svg></span><strong>A companion</strong></button></li>
+        <li><button data-line="1950s jazz in your earbuds, from a station that knows what month it is."><span class="flag"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h7v1h-7zM4 1h7v1h-7zM4 2h1v1h-1zM10 2h1v1h-1zM4 3h1v1h-1zM10 3h1v1h-1zM4 4h1v1h-1zM10 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM1 6h4v1h-4zM7 6h4v1h-4zM0 7h5v1h-5zM6 7h5v1h-5zM0 8h5v1h-5zM6 8h5v1h-5zM1 9h3v1h-3zM7 9h3v1h-3z"/></svg></span><strong>Radio</strong></button></li>
+        <li><button data-line="Other riders, animals and weather, so you’re not the only one up there."><span class="flag"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v1h-2zM4 1h4v1h-4zM4 2h1v1h-1zM7 2h1v1h-1zM3 3h2v1h-2zM6 3h3v1h-3zM2 4h6v1h-6zM9 4h1v1h-1zM2 5h5v1h-5zM8 5h3v1h-3zM1 6h6v1h-6zM8 6h4v1h-4zM1 7h5v1h-5zM7 7h5v1h-5zM0 8h6v1h-6zM7 8h5v1h-5zM0 10h12v1h-12z"/></svg></span><strong>Company</strong></button></li>
+        <li><button data-line="Against bots at first, friends later. Trick contests too."><span class="flag"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h1v1h-1zM2 2h8v1h-8zM11 2h1v1h-1zM0 3h1v1h-1zM2 3h8v1h-8zM11 3h1v1h-1zM0 4h10v1h-10zM11 4h1v1h-1zM2 5h8v1h-8zM3 6h6v1h-6zM5 7h2v1h-2zM5 8h2v1h-2zM3 9h6v1h-6zM3 10h6v1h-6z"/></svg></span><strong>Races</strong></button></li>
+        <li><button data-line="iPhone first, then Android. Same game, in your pocket."><span class="flag"><svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h8v1h-8zM2 1h1v1h-1zM9 1h1v1h-1zM2 2h1v1h-1zM6 2h2v1h-2zM9 2h1v1h-1zM2 3h1v1h-1zM5 3h3v1h-3zM9 3h1v1h-1zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1zM2 5h1v1h-1zM4 5h4v1h-4zM9 5h1v1h-1zM2 6h6v1h-6zM9 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM2 8h8v1h-8zM2 9h3v1h-3zM7 9h3v1h-3zM2 10h8v1h-8z"/></svg></span><strong>Phones</strong></button></li>
+      </ol>
+      <p class="tell" id="tell" aria-live="polite">Being made, not in the game yet. Pick a flag.</p>
+      <div class="today"><p>Today you can roam four mountains, each with side runs and ten things to find, on a board or skis, in whatever you like to wear. No account, and your scores, finds and outfits never leave this browser.</p><button class="go" data-play><span class="t">Play</span></button></div>
+    </div>
+  </section>
+</main>
+<footer><img src="./brand/wordmark-snow.svg" width="116" height="38" alt="Snope"><p>Take the long way down.</p><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms and credits</a><a href="#top">Back to the top</a></footer>
+
+<dialog id="menu" aria-labelledby="menu-h">
+  <h2 id="menu-h">Paused</h2>
+  <p id="menu-score"></p>
+  <canvas id="map" role="img" aria-label="Map of the mountain, with the summit on the left and the village on the right"></canvas>
+  <p id="map-note"></p>
+  <div class="row"><button class="go" id="resume"><span class="t">Keep riding</span></button><button class="quiet" data-wardrobe><span class="t">Wardrobe</span></button><button class="quiet" data-tricks><span class="t">Tricks</span></button></div>
+  <div class="seg" role="group" aria-label="Landscape"><button data-place="alps">Alps</button><button data-place="japan">Japan</button><button data-place="norway">Norway</button><button data-place="patagonia">Patagonia</button></div>
+  <div class="seg" role="group" aria-label="Time of day"><button data-time="day">Day</button><button data-time="golden">Golden hour</button><button data-time="night">Night</button></div>
+  <div class="seg" role="group" aria-label="What you ride"><button data-ride="board">Snowboard</button><button data-ride="skis">Skis</button></div>
+  <div class="row"><button class="quiet" id="again"><span class="t">Start again</span></button><button class="quiet" id="quit"><span class="t">Back to the website</span></button></div>
+</dialog>
+<dialog id="wardrobe" aria-labelledby="fit-h">
+  <div class="fit-top"><h2 id="fit-h">Wardrobe</h2><div class="seg" role="group" aria-label="What you ride"><button data-ride="board">Snowboard</button><button data-ride="skis">Skis</button></div><button class="quiet" id="fit-random"><span class="t">Surprise me</span></button><button class="go" id="fit-close"><span class="t">Done</span></button></div>
+  <div class="fit-side"><canvas id="fit-view" tabindex="0" role="img" aria-label="Your rider, slowly turning. Drag, or press the left and right arrows, to turn them yourself"></canvas><p id="fit-note" role="status"></p></div>
+  <div id="rails" role="group" aria-label="What to change"></div>
+  <div id="fit-panel"></div>
+</dialog>
+<dialog id="tricks" aria-labelledby="tricks-h">
+  <div class="trick-top"><h2 id="tricks-h">Tricks</h2><p id="trick-count"></p><div class="seg" role="group" aria-label="What you ride"><button data-ride="board">Snowboard</button><button data-ride="skis">Skis</button></div><button class="quiet" id="tricks-close"><span class="t">Close</span></button></div>
+  <div id="trick-list"></div>
+  <div class="trick-side"><canvas id="trick-view" role="img" aria-label="The rider showing the trick"></canvas><h3 id="trick-name"></h3><div class="keys" id="trick-keys"></div><p id="trick-how"></p></div>
+</dialog>
+<script type="module" src="/src/site/main.ts"></script>
+</body>
+</html>

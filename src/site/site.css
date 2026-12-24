@@ -1,0 +1,238 @@
+@import './fonts.css';
+@import './buttons.css';
+@import './gear.css';
+@import './tricks.css';
+@import './wardrobe.css';
+@import './outfits.css';
+/* Sizes follow 2 3 5 8 13 (each about 1.6 times the last). Snope Wide is drawn
+   on a 10 px em, so display sizes in tens stay on whole pixels. */
+:root {
+  --ink: #1c1533; --snow: #fff3dd; --red: #e0483e; --gold: #f0b23c; --dusk: #474b8c; --day: #a6d9df; --night: #0f1638;
+  /* Tektur has the square shoulders and cut corners of our own letters, without the pixels. */
+  --text: 'Tektur', 'Avenir Next', system-ui, sans-serif;
+  --display: 'Snope Wide', var(--text);
+  color-scheme: light; scrollbar-color: var(--ink) var(--day);
+}
+* { box-sizing: border-box; min-width: 0 }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--night); color: var(--ink); font: 17px/1.55 var(--text); overflow-x: clip }
+::selection { background: var(--gold); color: var(--ink) }
+[hidden] { display: none !important }
+img { max-width: 100%; image-rendering: pixelated }
+#goo { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; border: 0; padding: 0; margin: 0; background: none; z-index: 50; pointer-events: none; image-rendering: pixelated }
+h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0 }
+h2 { font: 400 30px/1.2 var(--display); text-wrap: balance; margin-bottom: 20px }
+h3 { font: 400 20px/1.3 var(--display); margin-bottom: 8px }
+p { max-width: 65ch; text-wrap: pretty }
+.lead { font-size: 20px; line-height: 1.5; margin-bottom: 30px }
+@media (min-width: 900px) { h2 { font-size: 50px; line-height: 1.1; margin-bottom: 30px } }
+
+/* The way out of the game: the picture shrinks into the window of a ski lift cabin.
+   lift.ts works out the sizes, so the window always ends up the shape the cabin needs. */
+.lift { height: 260svh; background: #a6d9df }
+.lift[data-light='golden'] { background: #fbc47c }
+.lift[data-light='night'] { background: #263a70 }
+.liftpin { position: sticky; top: 0; height: 100svh; overflow: hidden }
+.car { position: relative; z-index: 1; height: 100%; transform: translate(var(--go, 0)) scale(var(--scale, 1)) rotate(calc(var(--out, 0) * (1 - var(--out, 0)) * -6deg)) }
+.car .hero { clip-path: inset(var(--crop, 0)) }
+#cabin { position: absolute; visibility: hidden; pointer-events: none }
+#cabin img { display: block; width: 100%; height: 100%; max-width: none }
+/* The rope it hangs from, long enough to leave the page on both sides. */
+#cabin i { position: absolute; left: -300%; right: -300%; top: 1.6%; height: 1.4%; background: var(--ink) }
+.hill { position: absolute; inset: auto 0 0; height: 42svh; background: url('../../brand/scene-day.svg') 50% 100% / cover; image-rendering: pixelated; transform: translateY(calc((1 - var(--out, 0)) * 22%)) }
+[data-light='golden'] .hill { background-image: url('../../brand/scene-golden.svg') }
+[data-light='night'] .hill { background-image: url('../../brand/scene-night.svg') }
+.wire { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--ink) }
+.hill img { position: absolute; top: -2px; left: 0; width: 42px; animation: ride 70s linear infinite }
+.hill img + img { animation-delay: -38s }
+@keyframes ride { from { transform: translateX(-60px) } to { transform: translateX(calc(100vw + 60px)) } }
+.arrive { position: absolute; z-index: 1; right: max(5vw, 16px); top: 32%; width: min(38.2vw, 480px); transform: translateY(calc(-50% + (1 - var(--out, 0)) * 120px)); opacity: calc(var(--out, 0) * 4 - 2.4) }
+[data-light='night'] .arrive { color: var(--snow) }
+.arrive .go { margin-top: 30px }
+.far .sign { opacity: 0; pointer-events: none }
+
+/* Opening: starts as plain sky. The sign is planted when the rider lands the first jump. */
+.sign, .bar { transition: opacity .2s, translate .75s cubic-bezier(.2, 1.25, .35, 1) }
+.intro .sign { translate: 0 110% }
+.intro .bar { translate: 0 calc(-100% - 60px) }
+.intro .hero:not(.still) { background: var(--day) }
+
+#skip { position: absolute; z-index: 2; right: max(5vw, 16px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); color: var(--snow) }
+#skip::before { background: linear-gradient(currentColor 0 0) 0 100% / 100% 6px no-repeat, var(--ink) }
+
+/* The way on: takes the skip button's corner once the sign is up, and leaves as soon as you scroll. */
+#down { position: absolute; z-index: 2; right: max(5vw, 16px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 18px; background: var(--ink); color: var(--snow); font: 400 20px/1 var(--display); text-decoration: none; transition: opacity .2s, translate .5s cubic-bezier(.2, 1.25, .35, 1) .5s }
+#down svg { width: 20px; height: 20px; fill: var(--gold); rotate: 180deg; animation: nudge 1.6s steps(4) infinite }
+@keyframes nudge { 0%, 40%, 100% { translate: 0 -3px } 70% { translate: 0 5px } }
+.intro #down { translate: 0 120px; visibility: hidden }
+.far #down { opacity: 0; visibility: hidden }
+@media (hover: hover) { #down:hover { background: var(--gold); color: var(--ink) } #down:hover svg { fill: currentColor } }
+@media (prefers-reduced-motion: reduce) { #down svg { animation: none } }
+/* Small screens: a smaller label. Held upright, the sign fills the width, so the label stands between its posts. */
+@media (max-width: 899px), (max-height: 520px) { #down { right: max(16px, env(safe-area-inset-right)); bottom: 12px; min-height: 44px; padding: 8px 12px; gap: 8px; font: 600 16px/1 var(--text); white-space: nowrap } #down svg { width: 14px; height: 14px } }
+@media (max-width: 899px) and (min-height: 521px) { #down { right: 50%; transform: translateX(50%); bottom: max(8px, env(safe-area-inset-bottom)) } }
+
+/* Hero: the running game, with a piste sign planted in it. */
+.hero { position: relative; height: 100svh; overflow: hidden; background: var(--day) url('../../brand/run-day.png') 50% 60% / cover; image-rendering: pixelated; user-select: none; -webkit-user-select: none }
+.hero > canvas { position: absolute; inset: 0 auto auto 0 }
+#curtain { pointer-events: none; visibility: hidden }
+#pad { position: absolute; inset: 0; touch-action: none; display: none }
+.sign { position: absolute; left: max(5vw, 16px); bottom: 0; width: min(38.2vw, 480px); color: var(--snow) }
+.plate { background: var(--ink); padding: 30px; position: relative; z-index: 1; clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)) }
+.plate h1 { line-height: 0; margin-bottom: 20px }
+.plate p { font-size: 18px; margin-bottom: 20px }
+.plate .status { font-size: 16px; margin: 0 }
+.plate .status:not(:empty) { margin-top: 13px }
+.sign > i { display: block; position: absolute; top: 40px; bottom: 0; width: 16px; background: linear-gradient(90deg, #7a523f 50%, #4a3230 50%); left: 21% }
+.sign > i:last-child { left: auto; right: 21% }
+.sign { padding-bottom: clamp(30px, 8svh, 80px) }
+/* Page links and switches share one bar that stays with you down the page. When they don't fit side by side,
+   the switches take a second row, and step aside once you leave the game. */
+.bar { position: fixed; z-index: 40; top: max(16px, env(safe-area-inset-top)); left: max(5vw, 16px); right: max(5vw, 16px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; pointer-events: none }
+.bar > * { pointer-events: auto }
+.top { display: flex; flex-wrap: wrap; background: var(--ink) }
+.top a { color: var(--snow); text-decoration: none; padding: 12px 14px; font-size: 16px; font-weight: 600 }
+.top a { position: relative }
+.top a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 4px; background: var(--gold); transform: scaleX(0); transform-origin: 0 0; transition: transform .28s steps(7) }
+.top a:is(:hover, :focus-visible, [aria-current])::after { transform: none }
+.top a:focus-visible, .seg button:focus-visible { outline-offset: -3px }
+.seg button { white-space: nowrap }
+.tools { display: flex; flex-wrap: wrap; gap: 8px }
+@media (max-width: 1099px) { .away .tools { display: none } }
+#map { display: block; width: 100%; margin-bottom: 10px; image-rendering: pixelated; background: var(--dusk) }
+
+/* While playing, the page steps aside and the mountain fills the window. */
+.playing .hero { height: 100dvh; min-height: 0 }
+.playing :is(.sign, .bar, #down, .hill, #cabin, .arrive, footer), .playing main > :not(.lift) { display: none }
+.playing .lift, .playing .liftpin { height: 100dvh }
+.playing .car { transform: none }
+.playing .hero { clip-path: none }
+.playing #pad { display: block }
+html:has(.playing) { overscroll-behavior: none }
+.hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink); padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); transition: opacity .25s }
+.hud dl { display: flex; background: var(--ink); color: var(--snow); width: max-content; max-width: calc(100% - 110px) }
+.hud dl div { padding: 10px 16px }
+.hud dt { font-size: 14px; line-height: 1.2 }
+.hud dd { font: 400 30px/1 var(--display); min-width: 2.4em; font-variant-numeric: tabular-nums }
+#pause { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); background: var(--ink); color: var(--snow); pointer-events: auto; padding-inline: 14px }
+/* What the game says. Titles in the big letters, sentences in the reading ones. */
+#toast { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); background: var(--ink); color: var(--snow); padding: 12px 20px 14px; width: max-content; max-width: min(560px, 88vw); display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 14px; text-align: center; opacity: 0 }
+#toast strong { font: 400 20px/1.3 var(--display) }
+#toast em { font: 400 20px/1.3 var(--display); color: var(--gold) }
+#toast span { flex: 1 0 100%; font-size: 19px; font-weight: 600; line-height: 1.35 }
+#toast span:first-child { font-size: 22px }
+#hints { position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: var(--ink); color: var(--snow); padding: 12px 18px; transition: opacity .25s }
+#hints p { max-width: none; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: center }
+#hints .touch { display: none }
+@media (pointer: coarse) { #hints .touch { display: flex } #hints .keys { display: none } }
+.sitting .hud dl, .sitting #hints { opacity: 0 }
+.gone { opacity: 0 }
+#knob { position: absolute; left: -42px; top: -42px; width: 84px; height: 84px; border: 4px solid var(--ink); border-radius: 50%; pointer-events: none }
+#knob::after { content: ''; position: absolute; left: 20px; top: 20px; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); transform: translate(var(--dx, 0), var(--dy, 0)) }
+@media (min-width: 900px) { #toast strong, #toast em { font-size: 30px } #toast span { font-size: 22px } #toast span:first-child { font-size: 26px } }
+
+/* The live ride goes on while a snow slope of whole steps wipes one light away to show the next. */
+.hours { height: 340svh }
+.pin { position: sticky; top: 0; height: 100svh; overflow: hidden; background: url('../../brand/light-day.png') 48% 100% / cover; image-rendering: pixelated }
+.pin > canvas { position: absolute; left: 0; top: 0 }
+.caption { position: absolute; right: max(5vw, 16px); bottom: clamp(20px, 8svh, 80px); width: min(480px, calc(100% - 32px)); background: var(--ink); color: var(--snow); padding: 30px }
+.caption h2 { font-size: 30px; line-height: 1.2; margin-bottom: 13px }
+.caption p { margin: 16px 0 20px; min-height: 3.1em }
+.caption .seg { background: #ffffff1f }
+
+.wrap { max-width: 1240px; margin: auto; padding: clamp(80px, 13vw, 130px) max(5vw, 16px) }
+.golden { display: grid; gap: 50px clamp(30px, 6vw, 80px) }
+@media (min-width: 900px) { .golden { grid-template-columns: 1.618fr 1fr } }
+section[id] { scroll-margin-top: 0 }
+
+.controls { background: var(--day) }
+table { border-collapse: collapse; width: 100%; margin-bottom: 20px }
+th, td { text-align: left; padding: 13px 13px 13px 0; border-bottom: 2px solid #1c153330; vertical-align: middle; font-weight: 400 }
+thead th { font-weight: 700; padding-block: 0 8px }
+tbody tr { transition: background .15s steps(3) }
+@media (hover: hover) { tbody tr:hover { background: #ffffff66 } tbody tr:hover kbd { translate: 0 -3px } }
+kbd { transition: translate .15s steps(3) }
+tbody th { white-space: nowrap; width: 1% ; padding-right: 26px }
+kbd { display: inline-grid; place-items: center; min-width: 48px; height: 48px; padding: 0 13px 6px; margin-right: 6px; font: 400 20px/1 var(--display); background: linear-gradient(var(--snow) calc(100% - 6px), #b9a9b8 0); color: var(--ink) }
+kbd svg { width: 14px; height: 14px; fill: currentColor }
+.l { transform: rotate(-90deg) } .r { transform: rotate(90deg) } .d { transform: rotate(180deg) }
+kbd.down { background: var(--gold); padding: 6px 13px 0 }
+.hud kbd { min-width: 34px; height: 34px; padding: 0 8px 4px; background: var(--snow); margin-right: 4px }
+.phone { aspect-ratio: 2.05; max-width: 340px; background: url('../../brand/light-day.png') 47% 90% / 190% auto; image-rendering: pixelated; border: 10px solid var(--ink); border-radius: 26px; position: relative; margin-bottom: 26px }
+.phone span { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); bottom: 16% }
+.stick { left: 12%; animation: steer 3.2s ease-in-out infinite }
+.thumb { right: 10%; animation: tap 3.2s ease-in-out infinite }
+@keyframes steer { 0%, 100% { transform: translateX(-10px) } 50% { transform: translateX(22px) } }
+@keyframes tap { 0%, 30%, 78%, 100% { transform: none; opacity: .55 } 42%, 66% { transform: scale(.8); opacity: 1 } }
+.phone-side p + h3 { margin-top: 30px }
+
+/* What comes next: six flags stepping down the slope like the letters of the logo. */
+.next { background: var(--night); color: #eaf1ff }
+.next h2 { margin-bottom: 50px }
+.course { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr) }
+.course li { --drop: 20px; margin-top: calc(var(--n) * var(--drop)); position: relative }
+.course li:nth-child(2) { --n: 1 } .course li:nth-child(3) { --n: 2 } .course li:nth-child(4) { --n: 3 } .course li:nth-child(5) { --n: 4 }
+/* The track they stand on: one step down after each flag. */
+.course li::after { content: ''; position: absolute; left: 0; right: -6px; top: 130px; height: 26px; border-top: 6px solid var(--snow); border-right: 6px solid var(--snow) }
+.course li:last-child::after { height: 6px; border-right: 0; right: 0 }
+.course button { display: block; width: 100%; padding: 0; text-align: left; position: relative; z-index: 1 }
+.flag { display: block; position: relative; width: 112px; max-width: calc(100% - 12px); height: 130px; margin-bottom: 40px; background: linear-gradient(var(--snow) 0 0) 0 0 / 6px 100% no-repeat, linear-gradient(var(--snow) 0 0) 100% 0 / 6px 100% no-repeat }
+.flag svg { position: absolute; left: 6px; top: 8px; width: calc(100% - 12px); height: 76px; padding: 14px 0; background: var(--red); fill: var(--snow); overflow: visible; transition: translate .25s cubic-bezier(.3, 1.4, .5, 1) }
+.course li:nth-child(even) svg { background: #2f6fd0 }
+.course strong { font: 400 20px/1.2 var(--display); display: block; padding-right: 14px }
+.course button.on svg { background: var(--gold) !important; fill: var(--ink); translate: 0 -6px }
+.course button.on strong { color: var(--gold) }
+@media (hover: hover) { .course button:hover svg { animation: flap .5s steps(1) 2 } }
+@keyframes flap { 0%, 50% { clip-path: polygon(0 0, 25% 0, 25% 8%, 75% 8%, 75% 0, 100% 0, 100% 92%, 75% 92%, 75% 100%, 25% 100%, 25% 92%, 0 92%) } 25%, 75% { clip-path: polygon(0 8%, 25% 8%, 25% 0, 75% 0, 75% 8%, 100% 8%, 100% 100%, 75% 100%, 75% 92%, 25% 92%, 25% 100%, 0 100%) } }
+.tell { font-size: 20px; min-height: 3em; margin-top: 30px }
+.today { display: flex; flex-wrap: wrap; gap: 20px 50px; align-items: center; margin-top: 50px }
+.today p { flex: 1 1 280px }
+@media (max-width: 899px) { .course { grid-template-columns: repeat(3, 1fr); row-gap: 30px } .course li { --drop: 14px } .course li:nth-child(4) { --n: 0 } .course li:nth-child(5) { --n: 1 } .course li:nth-child(3)::after { height: 6px; border-right: 0; right: 0 } .course li::after { height: 20px } .next h2 { margin-bottom: 30px } }
+@media (max-width: 520px) { .flag { height: 104px } .flag svg { height: 58px; padding: 10px 0 } .course li::after { top: 104px } .course strong { font: 700 15px/1.25 var(--text) } }
+footer { background: var(--ink); color: var(--snow); padding: 30px max(5vw, 16px); display: flex; flex-wrap: wrap; gap: 20px 30px; align-items: center }
+footer p { flex: 1 1 200px }
+footer a { color: inherit; padding: 12px 0; text-underline-offset: 4px }
+
+dialog { border: 0; background: var(--ink); color: var(--snow); padding: 30px; width: min(480px, calc(100vw - 32px)) }
+dialog::backdrop { background: #1c153399 }
+dialog h2 { font-size: 30px; margin-bottom: 8px }
+dialog > * + * { margin-top: 20px }
+dialog .seg { background: #ffffff1f }
+dialog[open] { animation: arrive .32s cubic-bezier(.2, .8, .2, 1) }
+@keyframes arrive { from { translate: 0 40px; clip-path: inset(0 0 100%) } }
+#menu-score { margin-top: 0 }
+
+@media (max-width: 899px) {
+  .sign { width: auto; right: 16px; left: 16px; padding-bottom: 20px }
+  .plate { padding: 20px }
+  .plate h1 img { width: 210px; height: auto }
+  .plate p { font-size: 17px }
+  body:not(.away) .top { display: none } .top { flex-wrap: nowrap } .top a { padding-inline: 10px; font-size: 15px } .top a::after { left: 10px; right: 10px }
+  .arrive { right: 16px; left: 16px; width: auto; top: auto; bottom: 24px; padding: 20px; background: var(--ink); color: var(--snow); transform: translateY(calc((1 - var(--out, 0)) * 80px)) }
+  .arrive h2 { margin-bottom: 10px } .arrive .go { margin-top: 16px }
+  .seg button { padding-inline: 10px }
+  .caption { padding: 20px; bottom: 16px } .caption h2 { font-size: 20px }
+  .hud dd { font-size: 20px }
+  .hud dl div { padding: 8px 10px }
+}
+@media (max-height: 520px) { .sign { width: min(56vw, 480px); padding-bottom: 10px } .plate { padding: 16px } .plate p { font-size: 16px; margin-bottom: 12px } .plate h1 { margin-bottom: 10px } .plate h1 img { width: 140px; height: auto } body:not(.away) .top { display: none } .bar { left: auto; right: 16px; width: 40vw; justify-content: end } .tools { justify-content: end } .arrive { left: auto; right: 16px; width: 42vw; bottom: 20px } .arrive p { font-size: 15px } .caption { width: 50vw; padding: 14px; bottom: 10px } .caption h2 { font-size: 20px; margin-bottom: 8px } .caption p { margin: 8px 0 10px; font-size: 15px } .arrive h2 { font-size: 20px } #hints { padding: 8px 12px; font-size: 15px } }
+@media (max-width: 899px) and (min-height: 521px) and (max-height: 740px) { .arrive { padding: 16px; bottom: 16px } .arrive h2 { font-size: 20px } .arrive p { font-size: 16px } }
+/* Between phone and desktop the lift cable hangs lower: keep the words under it. */
+@media (min-width: 900px) and (max-width: 1199px) and (min-height: 521px) { .arrive { top: calc(50% - 24.6vw + 30px); transform: translateY(calc((1 - var(--out, 0)) * 120px)) } .arrive h2 { font-size: 36px } .caption { width: 464px; padding: 24px } }
+@media (max-width: 520px) { .hud .wide { display: none } .hud dl div { padding: 8px } .hud dd { min-width: 0 } .hud dl div + div { padding-left: 6px } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  *, ::before, ::after { animation: none !important; transition: none !important }
+  .hours, .lift { height: auto }
+  .hill { display: none }
+  .liftpin { position: static; height: auto; overflow: visible }
+  #cabin { display: none }
+  .car { transform: none }
+  .arrive { background: none; color: inherit; position: static; width: auto; transform: none; opacity: 1; padding: 50px max(5vw, 16px) }
+  #goo { display: none }
+}
+/* On a phone held sideways the menu moves over to the left, clear of the gear text. */
+@media (max-height: 520px) { .away .bar { right: auto; left: 16px; width: auto } }
+@media (max-width: 899px) and (min-height: 521px) { .sign { padding-bottom: calc(60px + env(safe-area-inset-bottom)) } }
+/* Short phones: the rider matters more than the paragraph. */
+@media (max-width: 599px) and (min-height: 521px) and (max-height: 700px) { .plate p:not(.status) { display: none } }

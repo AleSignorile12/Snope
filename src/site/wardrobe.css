@@ -1,0 +1,56 @@
+/* The wardrobe: the rider, the rails, what hangs on them. Everything fits a phone held sideways. */
+#wardrobe { width: min(1040px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 32px)); max-width: none; max-height: none; padding: 0; overflow: hidden }
+#wardrobe[open] { display: grid; grid-template: auto 1fr / 1fr 148px 1.3fr }
+#wardrobe > * + * { margin-top: 0 }
+.fit-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 20px 30px }
+.fit-top h2 { margin: 0 auto 0 0 } .fit-top .seg { flex: none }
+.fit-side { padding: 0 20px 30px 30px; display: flex; flex-direction: column; gap: 10px; min-height: 0 }
+#fit-view { flex: 1 1 0; min-height: 0; width: 100%; image-rendering: pixelated; background: #8fcad9; touch-action: none; cursor: grab }
+#fit-view:active { cursor: grabbing }
+#fit-note { margin: 0; font-size: 15px }
+#rails { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 20px; scrollbar-width: none }
+#rails button { font: 600 17px/1 var(--text); text-align: left; min-height: 48px; padding: 10px 14px; flex: none; transition: padding .2s cubic-bezier(.2, .8, .2, 1) }
+#rails button[aria-pressed='true'] { background: var(--gold); color: var(--ink) }
+#fit-panel { overflow-y: auto; overscroll-behavior: contain; padding: 3px 30px 30px 20px; scrollbar-color: var(--snow) transparent }
+#fit-panel h3 { margin: 24px 0 8px }
+.items { display: grid; grid-template-columns: 1fr 1fr; gap: 4px }
+.items button { display: grid; align-content: start; gap: 6px; text-align: left; padding: 12px 14px; min-height: 76px; background: #ffffff12 }
+.items button strong { font: 600 18px/1.2 var(--text) }
+.items button span { font: 400 15px/1.35 var(--text) }
+.items button[aria-pressed='true'], .items button[aria-pressed='true']:hover { background: var(--snow); color: var(--ink) }
+.items img { width: 100%; height: 22px; object-fit: cover; object-position: 0 0; image-rendering: pixelated }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px }
+.tiles button { display: flex; flex-direction: column; gap: 0; padding: 0 0 8px; min-height: 0; text-align: center; background: #ffffff12 }
+.tiles img { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 8px; background: #8fcad9; image-rendering: pixelated; transition: translate .2s cubic-bezier(.2, .8, .2, 1) }
+.tiles strong { font: 600 15px/1.2 var(--text); padding: 0 4px; margin: auto }
+.tiles button[aria-pressed='true'] { background: var(--snow); color: var(--ink); box-shadow: 0 0 0 3px var(--gold); z-index: 1; position: relative }
+.said { margin: 12px 0 0; font-size: 17px }
+.patterns { display: flex; flex-wrap: wrap; gap: 4px }
+.patterns button { font: 600 16px/1 var(--text); min-height: 44px; padding: 10px 14px; background: #ffffff12 }
+.patterns button[aria-pressed='true'] { background: var(--snow); color: var(--ink) }
+#fit-panel fieldset { border: 0; margin: 20px 0 0; padding: 0; min-width: 0 }
+#fit-panel legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 17px }
+#fit-panel legend em { font-style: normal; font-weight: 400; margin-left: 10px }
+.dyes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px }
+.dyes button { min-height: 44px; padding: 0; border: 4px solid transparent; transition: scale .15s }
+.dyes button { background: var(--c); background-clip: padding-box }
+.dyes button[aria-pressed='true'] { border-color: var(--gold); box-shadow: inset 0 0 0 3px var(--ink) }
+.dyes button:active { scale: .92 }
+@media (hover: hover) { :is(.tiles, .patterns) button[aria-pressed='false']:hover { background: #ffffff33 } .items button[aria-pressed='false']:hover, #rails button[aria-pressed='false']:hover { background: #ffffff26 } #rails button:hover { padding-left: 20px } .dyes button[aria-pressed='false']:hover { border-color: #ffffff80 } }
+
+@media (max-width: 719px) and (min-height: 521px) {
+  #wardrobe[open] { grid-template: auto 34dvh auto 1fr / minmax(0, 1fr) }
+  .fit-top { padding: 14px 16px; gap: 10px } .fit-top h2 { font-size: 20px }
+  .fit-side { padding: 0 16px 8px } #fit-note { display: none }
+  #rails { flex-direction: row; overflow: auto hidden; padding: 0 16px 8px } #rails button:hover { padding-left: 14px }
+  #fit-panel { padding: 3px 16px 20px } .tiles { grid-template-columns: repeat(3, 1fr) }
+}
+@media (max-height: 520px) {
+  #wardrobe { width: calc(100vw - 16px); height: calc(100dvh - 16px) }
+  #wardrobe[open] { grid-template-columns: .8fr 116px 1.4fr }
+  .fit-top { padding: 8px 14px; flex-wrap: nowrap } .fit-top h2 { font-size: 20px } .fit-top :is(.go, .quiet) { min-height: 46px; padding: 9px 16px 14px; font-size: 16px } .fit-top .seg button { padding: 8px 10px; min-height: 40px; font-size: 15px }
+  .fit-side { padding: 0 8px 10px 14px } #fit-note { display: none }
+  #rails button { min-height: 44px; font-size: 16px; padding: 8px 10px }
+  #fit-panel { padding: 3px 14px 14px 8px } .items button { min-height: 0; padding: 8px 10px }
+}
+#menu { width: min(540px, calc(100vw - 32px)) }

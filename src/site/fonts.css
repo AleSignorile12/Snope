@@ -1,0 +1,4 @@
+/* Both fonts come from our own site, so nobody else hears about a visit.
+   Tektur is the Latin part only, weights 400 to 700; its licence is public/licences.txt. */
+@font-face { font-family: 'Snope Wide'; src: url('../../brand/fonts/snope-wide.woff') format('woff'); font-display: swap }
+@font-face { font-family: 'Tektur'; src: url('../../brand/fonts/tektur.woff2') format('woff2'); font-weight: 400 700; font-display: swap }
