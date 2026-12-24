@@ -16,6 +16,9 @@ const LINES = {
   find: ['Told you there was something out here.', 'Not on the postcard. Better.', 'You could have just followed the run.', 'Worth the detour.', 'Someone will ask how you found it. Shrug.', 'The map feels a bit smug now.'],
   wide: ['The map gave up. You didn’t.', 'Nobody has skied here since Tuesday.', 'There’s no wall. We checked.', 'Left is also a direction.', 'More mountain. They keep making it.'],
   sit: ['Good spot.', 'The mountain isn’t going anywhere.', 'Best seat in the house.', 'If you had a sandwich, now would be the time.', 'Listen. Nothing. Perfect.'],
+  hit: ['Right in the backpack.', 'Cold. Personal. Nice arm.', 'Snow down the collar. Classic.', 'They felt that one.', 'Direct hit. No remorse.'],
+  miss: ['Close. To something.', 'The snow had it coming.', 'Blame the wind.', 'The mountain didn’t even blink.', 'Warm-up throw. Obviously.'],
+  revenge: ['You started it.', 'Fair’s fair.', 'Two can play.', 'They’ve been practising.'],
   bottom: ['Your legs say thank you.', 'Same mountain, new excuses.', 'Hot chocolate can wait.', 'Mind the doors. And your poles.'],
 }
 /** One each for the parts of the mountain. */

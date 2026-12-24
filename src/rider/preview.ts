@@ -50,6 +50,7 @@ precision highp float;
 uniform sampler2D uRider;
 uniform vec2 uShade;
 uniform float uSnow;
+uniform bool uClear;
 out vec4 o;
 void main() {
   ivec2 q = ivec2(gl_FragCoord.xy);
@@ -57,6 +58,7 @@ void main() {
   if (r.a > 0.0) { o = vec4(r.rgb, 1.0); return; }
   ivec2 near[4] = ivec2[4](ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1));
   for (int i = 0; i < 4; i++) if (texelFetch(uRider, q + near[i], 0).a > 0.0) { o = vec4(0.11, 0.08, 0.2, 1.0); return; }
+  if (uClear) { o = vec4(0.0); return; }
   vec2 d = (gl_FragCoord.xy - uShade) / vec2(30.0, 5.0);
   o = gl_FragCoord.y > uSnow ? vec4(0.56, 0.79, 0.85, 1.0) : dot(d, d) < 1.0 ? vec4(0.71, 0.82, 0.91, 1.0) : vec4(0.95, 0.96, 0.97, 1.0);
 }`
@@ -69,10 +71,14 @@ export class Preview {
   private target = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })
   private quad: THREE.Mesh
   private flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
-  private uniforms = { uRider: { value: this.target.texture }, uShade: { value: new THREE.Vector2() }, uSnow: { value: 0 } }
+  private uniforms = { uRider: { value: this.target.texture }, uShade: { value: new THREE.Vector2() }, uSnow: { value: 0 }, uClear: { value: false } }
+  /** Where the ground under the rider is in the picture, from the bottom left. */
+  readonly foot = this.uniforms.uShade.value
 
-  constructor(canvas: HTMLCanvasElement, w: number, h: number, readonly rider: Actor = new Rider()) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false })
+  /** clear: only the rider, without sky and snow, to lay over something else. */
+  constructor(canvas: HTMLCanvasElement, w: number, h: number, readonly rider: Actor = new Rider(), clear = false) {
+    this.uniforms.uClear.value = clear
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: clear })
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace
     this.renderer.setPixelRatio(1)
     this.size(w, h)
@@ -95,12 +101,12 @@ export class Preview {
   /** aim: how high it looks. around: 0 straight behind, a quarter turn is the rider's right-hand side. */
   draw(t: number, pose: Pose, around = 0.55, far = 5.4, aim = far === 5.4 ? 1.2 : 1.05) {
     const { camera, renderer } = this
-    camera.position.set(Math.sin(around) * far, aim + far * 0.2, Math.cos(around) * far)
-    camera.lookAt(0, aim, 0)
+    camera.position.set(pose.x + Math.sin(around) * far, aim + far * 0.2, Math.cos(around) * far)
+    camera.lookAt(pose.x, aim, 0)
     camera.updateMatrixWorld()
     this.rider.update(t, pose)
     const { width, height } = this.target
-    const foot = new THREE.Vector3(0, 0, 0).project(camera)
+    const foot = new THREE.Vector3(pose.x, 0, 0).project(camera)
     this.uniforms.uShade.value.set(((foot.x + 1) / 2) * width, ((foot.y + 1) / 2) * height)
     this.uniforms.uSnow.value = Math.round(height * 0.42)
     renderer.setRenderTarget(this.target)

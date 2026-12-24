@@ -4,6 +4,7 @@
 @import './tricks.css';
 @import './wardrobe.css';
 @import './outfits.css';
+@import './yard.css';
 /* Sizes follow 2 3 5 8 13 (each about 1.6 times the last). Snope Wide is drawn
    on a 10 px em, so display sizes in tens stay on whole pixels. */
 :root {
@@ -202,11 +203,23 @@ kbd.down { background: var(--gold); padding: 6px 13px 0 }
 .tell { font-size: 20px; min-height: 3em; margin-top: 30px }
 .today { display: flex; flex-wrap: wrap; gap: 20px 50px; align-items: center; margin-top: 50px }
 .today p { flex: 1 1 280px }
-@media (max-width: 899px) { .course { grid-template-columns: repeat(3, 1fr); row-gap: 30px } .course li { --drop: 14px } .course li:nth-child(4) { --n: 0 } .course li:nth-child(5) { --n: 1 } .course li:nth-child(3)::after { height: 6px; border-right: 0; right: 0 } .course li::after { height: 20px } .next h2 { margin-bottom: 30px } }
-@media (max-width: 520px) { .flag { height: 104px } .flag svg { height: 58px; padding: 10px 0 } .course li::after { top: 104px } .course strong { font: 700 15px/1.25 var(--text) } }
-footer { background: var(--ink); color: var(--snow); padding: 30px max(5vw, 16px); display: flex; flex-wrap: wrap; gap: 20px 30px; align-items: center }
+/* Too narrow for five in a row: the gates go down the page, each with its story next to it. Nothing to tap for. */
+@media (max-width: 899px) {
+  .next h2 { margin-bottom: 24px }
+  .course { grid-template-columns: 1fr; gap: 18px } .course li { margin: 0 } .course li::after { display: none }
+  .course button { display: grid; grid-template-columns: 84px 1fr; gap: 18px; align-items: center; cursor: default }
+  .flag { width: 84px; max-width: none; height: 78px; margin: 0; background-size: 5px 100% } .flag svg { left: 5px; top: 6px; width: 74px; height: 46px; padding: 8px 0 }
+  .what > span { display: block; font: 400 16px/1.45 var(--text); margin-top: 4px } .course strong { padding: 0 }
+  .course button.on svg { background: var(--red) !important; fill: var(--snow); translate: none } .course li:nth-child(even) button.on svg { background: #2f6fd0 !important } .course button.on strong { color: inherit }
+  .tell { display: none } .today { margin-top: 36px }
+}
+@media (min-width: 900px) { .what > span { display: none } }
+@media (max-width: 520px) { .today .go { width: 100%; justify-content: center } .next .wrap { padding-block: 84px 48px } }
+footer { background: var(--ink); color: var(--snow); padding: 26px max(5vw, 16px) max(26px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: center }
 footer p { flex: 1 1 200px }
+footer nav { display: flex; gap: 6px 30px }
 footer a { color: inherit; padding: 12px 0; text-underline-offset: 4px }
+@media (max-width: 699px) { footer img { width: 116px; flex: none } footer p { flex: 1 1 0; font-size: 16px; line-height: 1.45 } footer p a { padding: 0; white-space: nowrap } footer nav { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; border-top: 2px solid #fff3dd26; font-size: 16px; white-space: nowrap } }
 
 dialog { border: 0; background: var(--ink); color: var(--snow); padding: 30px; width: min(480px, calc(100vw - 32px)) }
 dialog::backdrop { background: #1c153399 }
@@ -284,3 +297,4 @@ dialog[open] { animation: arrive .32s cubic-bezier(.2, .8, .2, 1) }
   #menu { padding: 18px } #menu .menu-side { display: grid; gap: 10px; margin-top: 12px } .menu-side > * + * { margin-top: 0 } #menu .row { gap: 8px }
   #menu :is(.go, .quiet) { min-height: 46px; padding: 9px 13px 14px; font: 600 16px/1 var(--text) } #menu > #map, #menu > #map-note { margin-top: 10px }
 }
+@media (max-width: 379px) { footer { column-gap: 16px } footer p { font-size: 15px } footer p a { white-space: normal } }

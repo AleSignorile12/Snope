@@ -127,8 +127,8 @@ flags.forEach((b) => {
 })
 
 async function start() {
-  const [{ Stage }, { fit }, { demoPose }, { Session }, { gear }, { tricks }, { wardrobe, saved }, { outfits }, { Opening }] = await Promise.all([
-    import('../world/stage'), import('../world/fit'), import('../game/demo'), import('../game/session'), import('./gear'), import('./tricks'), import('./wardrobe'), import('./outfits'), import('../game/opening'),
+  const [{ Stage }, { fit }, { demoPose }, { Session }, { gear }, { tricks }, { wardrobe, saved }, { outfits }, { Opening }, { yard }] = await Promise.all([
+    import('../world/stage'), import('../world/fit'), import('../game/demo'), import('../game/session'), import('./gear'), import('./tricks'), import('./wardrobe'), import('./outfits'), import('../game/opening'), import('./yard'),
   ])
   const canvas = $<HTMLCanvasElement>('view')
   const curtain = $<HTMLCanvasElement>('curtain')
@@ -342,7 +342,7 @@ async function start() {
     put(next)
     if (!showing.length) {
       const chest = wardrobe({ ...kept, ...next }, put, (id) => design(id))
-      showing.push(tricks({ ...kept, ...next }), chest.show, outfits({ ...kept, ...next }, chest.keep, (id) => design(id)))
+      showing.push(tricks({ ...kept, ...next }), chest.show, outfits({ ...kept, ...next }, chest.keep, (id) => design(id)), yard({ ...kept, ...next }))
     }
   })
 }
