@@ -1,3 +1,4 @@
+import { bannerSheet } from './bannerSheet'
 import { cameraSheet } from './cameraSheet'
 import { clips } from './clips'
 import { faceSheet } from './faceSheet'
@@ -34,6 +35,7 @@ else if (sheet === 'outfits') outfitSheet(app, params)
 else if (sheet === 'rails') railSheet(app)
 else if (sheet === 'press') pressSheet(app, params)
 else if (sheet === 'thumb') void thumbSheet(app)
+else if (sheet === 'banner') void bannerSheet(app)
 else if (sheet === 'camera') cameraSheet(app)
 else if (sheet === 'face') faceSheet(app)
 else if (sheet === 'limbs') limbSheet(app)

@@ -1,4 +1,4 @@
-<p align="center"><a href="https://snope.pages.dev"><img src="media/banner.png" width="1280" alt="Snope: a rider in a red jacket on a snowboard, in front of snowy mountains"></a></p>
+<p align="center"><a href="https://snope.pages.dev"><img src="media/banner.gif" width="1280" alt="The Snope logo at night. A small snowboarder hops down its letters, backflips past the moon and rides off"></a></p>
 
 <p align="center"><b><a href="https://snope.pages.dev">Play it in your browser</a></b> · <a href="#run-it-yourself">Run it yourself</a></p>
 
