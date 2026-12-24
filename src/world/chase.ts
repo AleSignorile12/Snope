@@ -9,6 +9,8 @@ export const DOWN = 0.1
 const SWING = 0.82
 /** The furthest the rider's feet or head may be from the middle of the picture, in radians. */
 const KEEP = 0.385
+/** How much of that room the rider may use before the camera starts to go along. */
+const FREE = 0.35
 
 /** Follows a value the way a heavy thing would: it starts and stops gently, and never overshoots. */
 class Glide {
@@ -51,10 +53,11 @@ export class Chase {
   readonly aim = new THREE.Vector3()
   /** How far it has swung round a sitting rider. */
   side = 0
-  private turn = new Glide(0, 2.7)
-  private tilt = new Glide(0, 2.6)
-  private lift = new Glide(0, 7)
+  private turn = new Glide(0, 0.8)
+  private tilt = new Glide(0, 0.8)
+  private lift = new Glide(0, 5)
   private ride = new Roll()
+  private cushion = new Roll()
   private last = { t: NaN, x: 0, z: 0 }
 
   update(t: number, pose: Pose) {
@@ -66,7 +69,7 @@ export class Chase {
     this.last = { t, x, z }
 
     // Riding across the hill turns the view, but only so far.
-    const want = this.smooth ? 0.62 * Math.tanh(-pose.heading / 0.62) : Math.max(-1.1, Math.min(1.1, -pose.heading))
+    const want = this.smooth ? 0.36 * Math.tanh(-pose.heading / 0.6) : Math.max(-1.1, Math.min(1.1, -pose.heading))
     const turn = cut ? this.turn.set(want) : this.turn.to(want, dt)
     const up = Math.max(0, y - ground)
     const lift = cut ? this.lift.set(up) : this.lift.to(up, dt)
@@ -93,14 +96,22 @@ export class Chase {
     const down = Math.max(feet + 0.12, Math.min(feet + 0.33, Math.atan2(ground + fall - high, 19.9)))
     const tilt = cut ? this.tilt.set(down) : this.tilt.to(down, dt)
     // Whatever the smoothing says, it never goes into the snow.
-    const eye = cut ? this.ride.set(high) : Math.max(this.ride.to(high, dt, 3.6), height(cx, back) + 0.9)
+    const eye = cut ? this.ride.set(high) : Math.max(this.ride.to(high, dt, 2.6), height(cx, back) + 0.9)
 
     this.eye.set(cx, eye + lift * 0.62, back)
-    let look = Math.atan2(Math.tan(tilt) * 19.9 - lift * 0.12, 19.9)
-    // Gliding, it may fall behind in a wild jump: tip just enough to keep the whole rider in the picture.
+    const look = this.smooth ? tilt : Math.atan2(Math.tan(tilt) * 19.9 - lift * 0.12, 19.9)
+    // Gliding, it may fall behind in a wild jump. Then it slides up or down with the rider: tipping is what makes people ill.
     if (this.smooth) {
-      const [low, top] = [Math.atan2(y - this.eye.y, BACK), Math.atan2(y + 1.75 - this.eye.y, BACK)]
-      look = Math.max(top - KEEP, Math.min(low + KEEP, look))
+      const low = y + 1.75 - BACK * Math.tan(look + KEEP)
+      const top = y - BACK * Math.tan(look - KEEP)
+      const [middle, room] = [(low + top) / 2, (top - low) / 2]
+      // The nearer the edge, the more it goes along, so there is no jolt when it starts.
+      const off = Math.abs(this.eye.y - middle) / room
+      const kept = off < FREE ? off : FREE + (1 - FREE) * Math.tanh((off - FREE) / (1 - FREE))
+      const goal = middle + Math.sign(this.eye.y - middle) * kept * room
+      // The rider lands from one frame to the next. The camera cushions it.
+      const soft = cut ? this.cushion.set(goal) : this.cushion.to(goal, dt, 7)
+      this.eye.y = Math.max(height(cx, back) + 0.9, soft)
     }
     this.aim.set(x + swing.x + Math.tan(turn) * 4.5, this.eye.y + Math.tan(look) * 19.9, z - 14 + swing.z)
   }

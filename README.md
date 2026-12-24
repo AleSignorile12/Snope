@@ -62,6 +62,10 @@ Built with TypeScript, [Vite](https://vite.dev) and [Three.js](https://threejs.o
 
 A companion that rides along, a jazz radio, races, and phones. None of it is in the game yet.
 
+## Credits
+
+Snope is made by [Alessandro Signorile](https://github.com/AleSignorile12): the idea, the design and the game.
+
 ## Licence
 
 © 2026 Alessandro Signorile. Snope is source-available, not open source, under the [Business Source License 1.1](LICENSE). You may read, copy and change the code for non-production use. Any production use needs permission first. On 24 December 2030, or four years after a version is first published if that comes sooner, that version changes to the Apache License 2.0.

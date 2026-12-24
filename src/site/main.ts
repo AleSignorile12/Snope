@@ -3,7 +3,7 @@ import type { Session } from '../game/session'
 import type { Ride } from '../rider/board'
 import type { Outfit } from '../rider/rider'
 import type { TimeId } from '../look/palettes'
-import { PLACES, type PlaceId } from '../look/places'
+import { PLACES, type PlaceId, paletteFor } from '../look/places'
 import { burst, setLabel, slideMarkers } from './buttons'
 import { cursor } from './cursor'
 import { keep, type Spot } from './keep'
@@ -29,8 +29,27 @@ let setTime = (next: TimeId) => { time = next }
 let setPlace = (next: PlaceId) => { place = next }
 
 const label = () => {
-  setLabel(document.querySelector('[data-hour]')!, calm.matches ? `Ride ${PLACES[place].ride}` : `Ride ${PLACES[place].ride} ${NAMES[hour]}`)
+  setLabel(document.querySelector('[data-hour]')!, calm.matches ? 'Ride here' : `Ride ${NAMES[hour]}`)
   $('place-note').textContent = PLACES[place].note
+}
+/** iPhones colour the strips behind the clock and the address bar like the page's edge: give them this sky and snow. */
+let edged = ''
+const ground = () => {
+  const [hours, ride] = [hour, time].map((t) => paletteFor(place, t).surfaces.snow[1])
+  document.body.style.setProperty('--hours-snow', hours)
+  document.body.style.setProperty('--ride-snow', ride)
+  const light = document.body.classList.contains('playing') ? time : hoursAt().here ? hour : null
+  if (`${place} ${light}` === edged) return
+  edged = `${place} ${light}`
+  all('.edge').forEach((e) => e.remove())
+  if (!light) return
+  const { sky, snow } = paletteFor(place, light).surfaces
+  for (const [side, colour] of [['top', sky[0]], ['bottom', snow[1]]]) {
+    const edge = document.createElement('i')
+    edge.className = `edge ${side}-edge`
+    edge.style.background = colour
+    document.body.append(edge)
+  }
 }
 /** How far the page has pulled out of the game, 0 to 1. */
 let out = 0
@@ -50,9 +69,11 @@ const onScroll = () => {
   const now = hoursAt()
   // Night falls on the pointer too: it is the sun or moon of whatever light you are looking at.
   document.body.dataset.sky = now.here && !calm.matches ? now.time : time
-  if (now.time === hour) return
-  hour = now.time
-  label()
+  if (now.time !== hour) {
+    hour = now.time
+    label()
+  }
+  ground()
 }
 addEventListener('scroll', onScroll, { passive: true })
 addEventListener('resize', onScroll)
@@ -80,6 +101,7 @@ const mark = () => {
   all('[data-time]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.time === time)))
   all('[data-place]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.place === place)))
   $('top').dataset.light = time
+  ground()
 }
 all('[data-time]').forEach((b) => b.addEventListener('click', () => { setTime(b.dataset.time as TimeId); onScroll() }))
 all('[data-place]').forEach((b) => b.addEventListener('click', () => setPlace(b.dataset.place as PlaceId)))
@@ -110,6 +132,7 @@ async function start() {
   ])
   const canvas = $<HTMLCanvasElement>('view')
   const curtain = $<HTMLCanvasElement>('curtain')
+  const pin = document.querySelector<HTMLElement>('.pin')!
   const stage = new Stage(canvas, 1)
   stage.chase.smooth = true
   stage.setPlace(place)
@@ -124,7 +147,7 @@ async function start() {
   let ride: Ride = 'board'
   let visible = true
   // Where the rider stands while the sign is up: right of it on wide screens, above it on phones.
-  const spot = () => (session || out > 0.12 ? [0, 0] : innerHeight <= 520 ? [0.24, 0] : innerWidth < 900 ? [0, 0.17] : [0.118, 0])
+  const spot = () => (session || out > 0.12 ? [0, 0] : innerHeight <= 520 ? [0.13, 0] : innerWidth < 900 ? [0, 0.11] : [0.09, 0])
   let [right, up] = [0, 0]
   // The page opens on the peaks, dives down the run and catches the rider on the first jump. Any input skips it.
   let intro = calm.matches || scrollY > 40 || keep.read() ? null : new Opening()
@@ -158,10 +181,13 @@ async function start() {
   }
 
   const resize = () => {
-    fit(stage, canvas, hero.clientWidth, hero.clientHeight)
+    // As tall as the page gets once a phone's address bar has slid away, so no strip is left empty.
+    fit(stage, canvas, hero.clientWidth, Math.max(hero.clientHeight, pin.clientHeight))
     dirty = true
   }
-  new ResizeObserver(resize).observe(hero)
+  const sizes = new ResizeObserver(resize)
+  sizes.observe(hero)
+  sizes.observe(pin)
   resize()
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(hero)
   let scrolled = -1
@@ -187,7 +213,8 @@ async function start() {
     if (!visible) return
     if (intro?.landed) arrive()
     stage.flight = intro?.flight ?? null
-    const [x, y] = intro ? [0, 0] : spot()
+    const [x, y0] = intro ? [0, 0] : spot()
+    const y = y0 + (session ? 0 : Math.max(0, pin.clientHeight - hero.clientHeight) / 2 / pin.clientHeight)
     const k = calm.matches ? 1 : 1 - Math.exp(-6 * dt)
     const [r0, u0] = [right, up]
     right = Math.abs(x - right) < 0.001 ? x : right + (x - right) * k
@@ -273,6 +300,7 @@ async function start() {
     const at = from ?? demoPose(clock)
     let saved = tick
     document.body.classList.add('playing')
+    ground()
     scrollTo({ top: 0, behavior: 'instant' })
     visible = true
     session = new Session(from ?? { x: at.x, z: at.z }, () => ({ place, time, ride }), (apply) => { wipe(); apply(); dirty = true }, () => {
@@ -280,6 +308,7 @@ async function start() {
       session = null
       dirty = true
       document.body.classList.remove('playing')
+      ground()
       scrollTo({ top: back, behavior: 'instant' })
       opener?.focus({ preventScroll: true })
     })

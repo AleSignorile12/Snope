@@ -32,8 +32,8 @@ p { max-width: 65ch; text-wrap: pretty }
 .lift { height: 260svh; background: #a6d9df }
 .lift[data-light='golden'] { background: #fbc47c }
 .lift[data-light='night'] { background: #263a70 }
-.liftpin { position: sticky; top: 0; height: 100svh; overflow: hidden }
-.car { position: relative; z-index: 1; height: 100%; transform: translate(var(--go, 0)) scale(var(--scale, 1)) rotate(calc(var(--out, 0) * (1 - var(--out, 0)) * -6deg)) }
+.liftpin { position: sticky; top: 0; height: 100lvh; overflow: hidden }
+.car { position: relative; z-index: 1; height: 100svh; transform: translate(var(--go, 0)) scale(var(--scale, 1)) rotate(calc(var(--out, 0) * (1 - var(--out, 0)) * -6deg)) }
 .car .hero { clip-path: inset(var(--crop, 0)) }
 #cabin { position: absolute; visibility: hidden; pointer-events: none }
 #cabin img { display: block; width: 100%; height: 100%; max-width: none }
@@ -77,10 +77,11 @@ p { max-width: 65ch; text-wrap: pretty }
 .hero > canvas { position: absolute; inset: 0 auto auto 0 }
 #curtain { pointer-events: none; visibility: hidden }
 #pad { position: absolute; inset: 0; touch-action: none; display: none }
-.sign { position: absolute; left: max(5vw, 16px); bottom: 0; width: min(38.2vw, 480px); color: var(--snow) }
-.plate { background: var(--ink); padding: 30px; position: relative; z-index: 1; clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)) }
-.plate h1 { line-height: 0; margin-bottom: 20px }
-.plate p { font-size: 18px; margin-bottom: 20px }
+.sign { position: absolute; left: max(5vw, 16px); bottom: 0; width: min(38.2vw, 370px); color: var(--snow) }
+.plate { background: var(--ink); padding: 24px; position: relative; z-index: 1; clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)) }
+.plate h1 { line-height: 0; margin-bottom: 16px }
+.plate h1 img { width: 232px; height: auto }
+.plate p { font-size: 17px; margin-bottom: 16px }
 .plate .status { font-size: 16px; margin: 0 }
 .plate .status:not(:empty) { margin-top: 13px }
 .sign > i { display: block; position: absolute; top: 40px; bottom: 0; width: 16px; background: linear-gradient(90deg, #7a523f 50%, #4a3230 50%); left: 21% }
@@ -94,7 +95,8 @@ p { max-width: 65ch; text-wrap: pretty }
 .top a { color: var(--snow); text-decoration: none; padding: 12px 14px; font-size: 16px; font-weight: 600 }
 .top a { position: relative }
 .top a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 4px; background: var(--gold); transform: scaleX(0); transform-origin: 0 0; transition: transform .28s steps(7) }
-.top a:is(:hover, :focus-visible, [aria-current])::after { transform: none }
+.top a:is(:focus-visible, [aria-current])::after { transform: none }
+@media (hover: hover) { .top a:hover::after { transform: none } }
 .top a:focus-visible, .seg button:focus-visible { outline-offset: -3px }
 .seg button { white-space: nowrap }
 .tools { display: flex; flex-wrap: wrap; gap: 8px }
@@ -105,39 +107,52 @@ p { max-width: 65ch; text-wrap: pretty }
 .playing .hero { height: 100dvh; min-height: 0 }
 .playing :is(.sign, .bar, #down, .hill, #cabin, .arrive, footer), .playing main > :not(.lift) { display: none }
 .playing .lift, .playing .liftpin { height: 100dvh }
-.playing .car { transform: none }
+.playing .car { transform: none; height: 100% }
+.playing .liftpin { position: relative }
+.playing, .playing :is(.lift, .hero) { background: var(--ride-snow, #eaf4f4) }
 .playing .hero { clip-path: none }
 .playing #pad { display: block }
 html:has(.playing) { overscroll-behavior: none }
 .hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink); padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); transition: opacity .25s }
 .hud dl { display: flex; background: var(--ink); color: var(--snow); width: max-content; max-width: calc(100% - 110px) }
-.hud dl div { padding: 10px 16px }
+.hud dl div { padding: 8px 12px }
 .hud dt { font-size: 14px; line-height: 1.2 }
-.hud dd { font: 400 30px/1 var(--display); min-width: 2.4em; font-variant-numeric: tabular-nums }
+.hud dd { font: 400 20px/1 var(--display); min-width: 2.4em; font-variant-numeric: tabular-nums }
 #pause { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); background: var(--ink); color: var(--snow); pointer-events: auto; padding-inline: 14px }
 /* What the game says. Titles in the big letters, sentences in the reading ones. */
-#toast { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); background: var(--ink); color: var(--snow); padding: 12px 20px 14px; width: max-content; max-width: min(560px, 88vw); display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 14px; text-align: center; opacity: 0 }
+/* Along the top edge, over the sky: never in front of the rider or the way down. */
+#toast { position: absolute; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translateX(-50%); background: var(--ink); color: var(--snow); padding: 8px 16px 10px; width: max-content; max-width: min(400px, 100vw - 760px); display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 14px; text-align: center; opacity: 0 }
 #toast strong { font: 400 20px/1.3 var(--display) }
 #toast em { font: 400 20px/1.3 var(--display); color: var(--gold) }
-#toast span { flex: 1 0 100%; font-size: 19px; font-weight: 600; line-height: 1.35 }
-#toast span:first-child { font-size: 22px }
-#hints { position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: var(--ink); color: var(--snow); padding: 12px 18px; transition: opacity .25s }
-#hints p { max-width: none; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: center }
-#hints .touch { display: none }
-@media (pointer: coarse) { #hints .touch { display: flex } #hints .keys { display: none } }
+#toast span { flex: 1 0 100%; font-size: 17px; font-weight: 600; line-height: 1.35 }
+/* In the corner on a computer. On a phone each half is told apart, by the thumb it is about. */
+#hints { position: absolute; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); color: var(--snow); font-size: 16px; line-height: 1.35; transition: opacity .25s }
+#hints p { max-width: none }
+#hints .keys { background: var(--ink); width: max-content; padding: 10px 14px; display: grid; gap: 6px }
+#hints .touch { justify-content: space-between; align-items: end; gap: 30px }
+#hints .touch span { background: var(--ink); padding: 8px 12px; max-width: 168px }
+#hints p.touch { display: none }
+@media (pointer: coarse) { #hints p.touch { display: flex } #hints p.keys { display: none } }
 .sitting .hud dl, .sitting #hints { opacity: 0 }
 .gone { opacity: 0 }
 #knob { position: absolute; left: -42px; top: -42px; width: 84px; height: 84px; border: 4px solid var(--ink); border-radius: 50%; pointer-events: none }
 #knob::after { content: ''; position: absolute; left: 20px; top: 20px; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); transform: translate(var(--dx, 0), var(--dy, 0)) }
-@media (min-width: 900px) { #toast strong, #toast em { font-size: 30px } #toast span { font-size: 22px } #toast span:first-child { font-size: 26px } }
+/* No room between the numbers and the pause button: one row further down. */
+@media (max-width: 1099px) { #toast { top: calc(max(16px, env(safe-area-inset-top)) + 62px); max-width: min(400px, 100vw - 32px); padding: 6px 12px 8px } #toast span { font-size: 16px } }
 
 /* The live ride goes on while a snow slope of whole steps wipes one light away to show the next. */
-.hours { height: 340svh }
-.pin { position: sticky; top: 0; height: 100svh; overflow: hidden; background: url('../../brand/light-day.png') 48% 100% / cover; image-rendering: pixelated }
+.hours { height: 340svh; background: var(--hours-snow, #eaf4f4) }
+.pin { position: sticky; top: 0; height: 100lvh; overflow: hidden; background: var(--hours-snow, #eaf4f4) url('../../brand/light-day.png') 48% 100% / cover; image-rendering: pixelated }
 .pin > canvas { position: absolute; left: 0; top: 0 }
-.caption { position: absolute; right: max(5vw, 16px); bottom: clamp(20px, 8svh, 80px); width: min(480px, calc(100% - 32px)); background: var(--ink); color: var(--snow); padding: 30px }
-.caption h2 { font-size: 30px; line-height: 1.2; margin-bottom: 13px }
-.caption p { margin: 16px 0 20px; min-height: 3.1em }
+/* iPhones fill the strip behind the address bar with the colour of whatever is pinned to that edge, and look only once
+   per element. So this thin edge is swapped for a new one each time the light changes (main.ts). */
+.edge { display: none; position: fixed; z-index: 3; left: 0; right: 0; height: 6px; pointer-events: none }
+.top-edge { top: 0 } .bottom-edge { bottom: 0 }
+@media (pointer: coarse) { .edge { display: block } }
+.caption { position: absolute; right: max(5vw, 16px); bottom: calc(100lvh - 100svh + clamp(16px, 6svh, 60px)); width: min(400px, calc(100% - 32px)); background: var(--ink); color: var(--snow); padding: 24px }
+.caption h2 { font-size: 20px; line-height: 1.2; margin-bottom: 13px }
+.caption p { margin: 12px 0 14px; min-height: 3.1em; font-size: 16px }
+.caption .go { max-width: 100%; padding-inline: 20px }
 .caption .seg { background: #ffffff1f }
 
 .wrap { max-width: 1240px; margin: auto; padding: clamp(80px, 13vw, 130px) max(5vw, 16px) }
@@ -201,6 +216,19 @@ dialog .seg { background: #ffffff1f }
 dialog[open] { animation: arrive .32s cubic-bezier(.2, .8, .2, 1) }
 @keyframes arrive { from { translate: 0 40px; clip-path: inset(0 0 100%) } }
 #menu-score { margin-top: 0 }
+/* Short windows and phones held sideways: map on the left, choices on the right, nothing to scroll for. */
+@media (min-width: 700px) and (max-height: 860px) {
+  #menu { width: min(800px, calc(100vw - 32px)); padding: 24px }
+  #menu[open] { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr; gap: 0 24px }
+  #menu > * { grid-column: 1; margin-top: 0 } #menu > .menu-side { grid-column: 2; grid-row: 1 / 5; display: grid; gap: 12px; align-content: start }
+  #menu-score { margin-bottom: 14px }
+}
+@media (min-width: 700px) and (max-height: 520px) {
+  #menu { padding: 14px 16px; max-height: calc(100dvh - 16px) } #menu .menu-side { gap: 7px } #menu .row { gap: 7px; flex-wrap: nowrap }
+  #menu :is(.go, .quiet) { min-height: 42px; padding: 7px 12px 12px; font: 600 15px/1 var(--text) } #menu .seg button { min-height: 38px; padding: 6px 9px; font-size: 15px } #menu p { font-size: 15px; line-height: 1.4 } #menu h2 { font-size: 20px }
+}
+.menu-side > * + * { margin-top: 20px }
+@media (min-width: 700px) and (max-height: 860px) { .menu-side > * + * { margin-top: 0 } }
 
 @media (max-width: 899px) {
   .sign { width: auto; right: 16px; left: 16px; padding-bottom: 20px }
@@ -208,17 +236,32 @@ dialog[open] { animation: arrive .32s cubic-bezier(.2, .8, .2, 1) }
   .plate h1 img { width: 210px; height: auto }
   .plate p { font-size: 17px }
   body:not(.away) .top { display: none } .top { flex-wrap: nowrap } .top a { padding-inline: 10px; font-size: 15px } .top a::after { left: 10px; right: 10px }
-  .arrive { right: 16px; left: 16px; width: auto; top: auto; bottom: 24px; padding: 20px; background: var(--ink); color: var(--snow); transform: translateY(calc((1 - var(--out, 0)) * 80px)) }
+  .arrive { right: 16px; left: 16px; width: auto; top: auto; bottom: calc(100lvh - 100svh + 24px); padding: 20px; background: var(--ink); color: var(--snow); transform: translateY(calc((1 - var(--out, 0)) * 80px)) }
   .arrive h2 { margin-bottom: 10px } .arrive .go { margin-top: 16px }
   .seg button { padding-inline: 10px }
-  .caption { padding: 20px; bottom: 16px } .caption h2 { font-size: 20px }
-  .hud dd { font-size: 20px }
+  .caption { padding: 18px; bottom: calc(100lvh - 100svh + 16px) }
   .hud dl div { padding: 8px 10px }
 }
-@media (max-height: 520px) { .sign { width: min(56vw, 480px); padding-bottom: 10px } .plate { padding: 16px } .plate p { font-size: 16px; margin-bottom: 12px } .plate h1 { margin-bottom: 10px } .plate h1 img { width: 140px; height: auto } body:not(.away) .top { display: none } .bar { left: auto; right: 16px; width: 40vw; justify-content: end } .tools { justify-content: end } .arrive { left: auto; right: 16px; width: 42vw; bottom: 20px } .arrive p { font-size: 15px } .caption { width: 50vw; padding: 14px; bottom: 10px } .caption h2 { font-size: 20px; margin-bottom: 8px } .caption p { margin: 8px 0 10px; font-size: 15px } .arrive h2 { font-size: 20px } #hints { padding: 8px 12px; font-size: 15px } }
+/* A phone held sideways: little height, so every box shrinks into a corner and leaves the middle to the rider. */
+@media (max-height: 520px) {
+  .sign { left: max(16px, env(safe-area-inset-left)); right: auto; width: max-content; padding-bottom: max(12px, env(safe-area-inset-bottom)) }
+  .plate { padding: 12px 14px } .plate p:not(.status) { display: none } .plate .status { max-width: 260px } .plate h1 { margin-bottom: 8px } .plate h1 img { width: 122px }
+  .sign .row { gap: 8px } .sign :is(.go, .quiet) { min-height: 46px; padding: 9px 16px 14px; font: 600 16px/1 var(--text) }
+  body:not(.away) .top { display: none }
+  .bar { top: max(10px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); justify-content: end }
+  .away .bar { justify-content: start }
+  .tools { flex-wrap: nowrap } .tools button { padding-inline: 9px; font-size: 15px }
+  .top a { padding: 9px 10px; font-size: 15px } .top a::after { left: 10px; right: 10px; bottom: 4px; height: 3px }
+  .arrive { left: auto; right: max(16px, env(safe-area-inset-right)); width: 42vw; padding: 16px; bottom: calc(100lvh - 100svh + 16px) } .arrive p { font-size: 15px } .arrive h2 { font-size: 20px }
+  .caption { right: max(16px, env(safe-area-inset-right)); width: 312px; padding: 12px; bottom: calc(100lvh - 100svh + 12px) }
+  .caption h2, .caption p { display: none } .caption .seg { width: 100% } .caption .seg button { flex: auto; padding-inline: 6px; font-size: 15px } .caption .go { width: 100%; justify-content: center; margin-top: 8px; min-height: 46px; padding: 9px 12px 14px; font: 600 16px/1 var(--text) }
+  .hud dl div { padding: 5px 10px } .hud dt { font-size: 12px } #pause { min-height: 46px; padding-block: 9px 14px }
+  #hints { font-size: 15px } #hints .touch span { padding: 6px 10px }
+  #toast { top: calc(max(16px, env(safe-area-inset-top)) + 50px) }
+}
 @media (max-width: 899px) and (min-height: 521px) and (max-height: 740px) { .arrive { padding: 16px; bottom: 16px } .arrive h2 { font-size: 20px } .arrive p { font-size: 16px } }
 /* Between phone and desktop the lift cable hangs lower: keep the words under it. */
-@media (min-width: 900px) and (max-width: 1199px) and (min-height: 521px) { .arrive { top: calc(50% - 24.6vw + 30px); transform: translateY(calc((1 - var(--out, 0)) * 120px)) } .arrive h2 { font-size: 36px } .caption { width: 464px; padding: 24px } }
+@media (min-width: 900px) and (max-width: 1199px) and (min-height: 521px) { .arrive { top: calc(50% - 24.6vw + 30px); transform: translateY(calc((1 - var(--out, 0)) * 120px)) } .arrive h2 { font-size: 36px } }
 @media (max-width: 520px) { .hud .wide { display: none } .hud dl div { padding: 8px } .hud dd { min-width: 0 } .hud dl div + div { padding-left: 6px } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
@@ -231,8 +274,13 @@ dialog[open] { animation: arrive .32s cubic-bezier(.2, .8, .2, 1) }
   .arrive { background: none; color: inherit; position: static; width: auto; transform: none; opacity: 1; padding: 50px max(5vw, 16px) }
   #goo { display: none }
 }
-/* On a phone held sideways the menu moves over to the left, clear of the gear text. */
-@media (max-height: 520px) { .away .bar { right: auto; left: 16px; width: auto } }
 @media (max-width: 899px) and (min-height: 521px) { .sign { padding-bottom: calc(60px + env(safe-area-inset-bottom)) } }
 /* Short phones: the rider matters more than the paragraph. */
 @media (max-width: 599px) and (min-height: 521px) and (max-height: 700px) { .plate p:not(.status) { display: none } }
+/* The narrowest phones: big letters would not fit on one line. */
+@media (max-width: 379px) { .caption .go { font: 600 17px/1 var(--text) } .top a { padding-inline: 7px; font-size: 14px } }
+/* The pause menu on an upright phone: all of it in one look. */
+@media (max-width: 699px) {
+  #menu { padding: 18px } #menu .menu-side { display: grid; gap: 10px; margin-top: 12px } .menu-side > * + * { margin-top: 0 } #menu .row { gap: 8px }
+  #menu :is(.go, .quiet) { min-height: 46px; padding: 9px 13px 14px; font: 600 16px/1 var(--text) } #menu > #map, #menu > #map-note { margin-top: 10px }
+}

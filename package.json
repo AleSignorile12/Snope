@@ -2,6 +2,8 @@
   "name": "snope",
   "private": true,
   "version": "0.0.1",
+  "author": "Alessandro Signorile",
+  "license": "BUSL-1.1",
   "type": "module",
   "scripts": {
     "dev": "vite",

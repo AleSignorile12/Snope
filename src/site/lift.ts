@@ -5,13 +5,16 @@ const HOLE = { x: 28, y: 46, w: 72, h: 54, W: 128, H: 150 }
 
 const $ = (id: string) => document.getElementById(id)!
 const lift = $('top')
+const pin = lift.querySelector<HTMLElement>('.liftpin')!
+const car = lift.querySelector<HTMLElement>('.car')!
 
 /** Lets the page pull back from the game until it is the window of a lift cabin. Returns how far out it is. */
 export function pullOut(): number {
-  const room = lift.offsetHeight - innerHeight
+  // Fixed heights, not the window's: on a phone that one changes while the address bar slides away.
+  const room = lift.offsetHeight - pin.offsetHeight
   const out = room > 0 && !calm.matches ? Math.max(0, Math.min(1, scrollY / room)) : 0
   const W = document.documentElement.clientWidth
-  const H = innerHeight
+  const H = car.offsetHeight
   // The picture is cropped to the window's shape while it shrinks. More goes from the top, to keep the rider in.
   const shape = HOLE.w / HOLE.h
   const cutX = W / H > shape ? (W - H * shape) / 2 : 0

@@ -5,10 +5,11 @@ import { calm, slope } from './steps'
 
 const box = document.getElementById('hours')!
 const [under, over, curtain] = [...box.querySelectorAll('canvas')]
+const pin = box.querySelector<HTMLElement>('.pin')!
 
 /** The light section: the same live ride, while scrolling wipes one light away to show the next. */
 export function hoursAt() {
-  const room = box.offsetHeight - innerHeight
+  const room = box.offsetHeight - pin.offsetHeight
   const r = box.getBoundingClientRect()
   const p = room > 0 && !calm.matches ? Math.max(0, Math.min(1, -r.top / room)) : 0
   const part = (a: number, b: number) => Math.max(0, Math.min(1, (p - a) / (b - a)))
@@ -37,7 +38,7 @@ export function drawHours(stage: Stage, canvas: HTMLCanvasElement, t: number, po
   stage.flight = null
   // The text sits beside the rider on wide and flat screens, below on upright ones.
   const flat = innerHeight <= 520
-  stage.shift(flat || (wide && innerWidth < 1200) ? -0.24 : wide ? -0.13 : 0, flat || wide ? 0 : 0.16)
+  stage.shift(flat ? -0.13 : wide ? (innerWidth < 1200 ? -0.18 : -0.1) : 0, flat || wide ? 0 : 0.17)
   const show = (time: TimeId, on: HTMLCanvasElement) => {
     stage.setTime(time)
     stage.render(t, pose)
@@ -54,18 +55,15 @@ export function drawHours(stage: Stage, canvas: HTMLCanvasElement, t: number, po
 
 /** Holds the picture as it is, then wipes it away. Used when the landscape changes. */
 export function wipeHours() {
-  curtain.width = under.width
-  curtain.height = under.height
-  curtain.style.width = under.style.width
-  curtain.style.height = under.style.height
-  const g = curtain.getContext('2d')!
   const { k } = hoursAt()
-  const { width: w, height: h } = under
-  g.drawImage(under, 0, 0)
+  // By day only the upper picture is kept up to date. The lower one may be old, or never drawn at all.
+  copy(!calm.matches && k <= 0 ? over : under, curtain)
+  const g = curtain.getContext('2d')!
+  const { width: w, height: h } = curtain
   // The same stepped edge the section has right now.
-  if (!calm.matches && k < 1)
+  if (!calm.matches && k > 0 && k < 1)
     for (let i = 0, rows = 18; i < rows; i++) {
-      const x = k <= 0 ? 0 : (Math.round(Math.max(0, Math.min(1, k * 1.4 - ((i + 1) / rows) * 0.4)) * 80) / 80) * w
+      const x = (Math.round(Math.max(0, Math.min(1, k * 1.4 - ((i + 1) / rows) * 0.4)) * 80) / 80) * w
       if (x < w) g.drawImage(over, x, (i * h) / rows, w - x, h / rows, x, (i * h) / rows, w - x, h / rows)
     }
   reveal(curtain)

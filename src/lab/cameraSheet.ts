@@ -3,7 +3,7 @@ import { Run } from '../game/run'
 import { PLACES, type PlaceId } from '../look/places'
 import { Chase } from '../world/chase'
 import { useMountain } from '../world/layout'
-import { pathX } from '../world/terrain'
+import { height, pathX } from '../world/terrain'
 
 /** /lab?sheet=camera: rides every mountain like a restless player and tells how much the camera moves, without and with
     smoothing. Turning in degrees a second, shaking in metres a second squared, and where the rider ends up in the picture. */
@@ -16,7 +16,7 @@ export function cameraSheet(app: HTMLElement) {
       const chase = new Chase()
       chase.smooth = smooth
       const run = new Run()
-      const list = { yaw: [] as number[], pitch: [] as number[], shake: [] as number[], left: [] as number[], feet: [] as number[], head: [] as number[] }
+      const list = { yaw: [] as number[], pitch: [] as number[], shake: [] as number[], left: [] as number[], feet: [] as number[], head: [] as number[], hidden: [] as number[] }
       let [yaw, pitch, y, vy] = [NaN, 0, 0, 0]
       const dt = 1 / 60
       for (let t = 0; t < 75; t += dt) {
@@ -39,6 +39,8 @@ export function cameraSheet(app: HTMLElement) {
           const feet = new THREE.Vector3(pose.x, pose.y, pose.z).project(cam)
           const head = new THREE.Vector3(pose.x, pose.y + 1.75, pose.z).project(cam)
           list.left.push(Math.abs(feet.x)); list.feet.push(-feet.y); list.head.push(head.y)
+          // How far the snow in between rises above the line to the rider's back.
+          list.hidden.push(Math.max(...[0.25, 0.5, 0.75].map((k) => height(chase.eye.x + (pose.x - chase.eye.x) * k, chase.eye.z + (pose.z - chase.eye.z) * k) - chase.eye.y - (pose.y + 0.9 - chase.eye.y) * k)))
         }
         ;[yaw, pitch, y, vy] = [a, b, chase.eye.y, v]
       }
