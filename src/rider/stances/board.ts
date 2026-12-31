@@ -29,7 +29,7 @@ export const BOARD_TAKES: Takes = {
   // Tucked low; arms swept back like a sprinter; squatting with a hand on the front knee.
   tuck: [
     board({ hip: 0.7, back: 0.17, fold: 0.86, arms: [[0.17, -0.24, -0.12], [0.24, -0.34, -0.36], [0.2, -0.2, 0.08], [0.36, -0.3, 0.16]] }),
-    board({ hip: 0.68, back: 0.2, fold: 0.98, arms: [[0.2, -0.08, 0.2], [0.3, 0.02, 0.46], [0.2, -0.08, 0.2], [0.3, 0.02, 0.46]] }),
+    board({ hip: 0.68, back: 0.2, fold: 0.98, arms: both([0.18, -0.25, 0], [0.26, -0.5, -0.03]) }),
     board({ hip: 0.56, back: 0.24, fold: 0.62, arms: [[0.24, -0.2, -0.16], [0.3, -0.42, -0.3], [0.26, 0.02, 0.04], [0.52, 0.12, 0.08]] }),
   ],
   // Board across on the heels; leaning far back with a hand down; on the toes, facing back up the hill.
@@ -60,7 +60,7 @@ export const BOARD_TAKES: Takes = {
   land: [
     board({ hip: 0.56, back: 0.24, fold: 0.7, nod: 0.75, arms: [[0.27, 0.02, -0.06], [0.55, 0.16, -0.12], [0.27, 0.06, 0.02], [0.55, 0.26, 0]] }),
     board({ hip: 0.5, back: 0.22, fold: 0.85, roll: -0.2, nod: 0.75, arms: [[0.25, 0.1, 0], [0.48, 0.32, 0.04], [0.2, -0.34, -0.14], [0.32, -0.66, -0.22]] }),
-    board({ hip: 0.46, back: 0.3, fold: 0.9, nod: 0.85, arms: both([0.24, -0.1, 0.14], [0.42, -0.16, 0.38]) }),
+    board({ hip: 0.46, back: 0.3, fold: 0.9, nod: 0.85, arms: both([0.23, -0.2, -0.01], [0.4, -0.4, -0.03]) }),
   ],
   // Hands on the knees; leaning back on both hands; hugging the knees.
   sit: [

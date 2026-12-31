@@ -4,16 +4,14 @@ import { NO_TRACK, type Pose, type Print } from '../rider/pose'
 import { terrainMaterial } from './materials'
 import { height, mountain, onLake, surface } from './terrain'
 
-const COLS = 36
-const ROWS = 40
 const STEP_X = 0.06
 const STEP_Z = 0.12
-/** Rows of the patch that lie ahead of the rider. */
-const AHEAD = 12
+/** How many points wide and long the patch is, and how many rows of it lie ahead: for a rider, and for somebody smaller. */
+const SIZE = { rider: [36, 40, 12], small: [30, 26, 7] } as const
 /** How high the snow stands up beside what presses on it, and how far out it reaches, in metres. */
 const LIP = 0.09
 const REACH = 0.8
-/** The groove closes this far behind. */
+/** The groove closes this far behind, at most. */
 const LONG = 3.2
 
 const smooth = (a: number, b: number, v: number) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k) }
@@ -24,24 +22,32 @@ export class Press {
   readonly mesh: THREE.Mesh
   private pos: THREE.BufferAttribute
   private nor: THREE.BufferAttribute
-  private rise = new Float32Array(COLS * ROWS)
-  private under = new Uint8Array(COLS * ROWS)
+  private cols: number
+  private rows: number
+  private ahead: number
+  /** The groove closes this far behind, before the patch ends. */
+  private get long() { return Math.min(LONG, (this.rows - this.ahead - 1) * STEP_Z) }
+  private rise: Float32Array
+  private under: Uint8Array
   private known = new Map<number, number>()
   private of = mountain
 
-  constructor() {
+  constructor(size: keyof typeof SIZE = 'rider') {
+    ;[this.cols, this.rows, this.ahead] = SIZE[size]
+    this.rise = new Float32Array(this.cols * this.rows)
+    this.under = new Uint8Array(this.cols * this.rows)
     const g = new THREE.BufferGeometry()
-    this.pos = new THREE.BufferAttribute(new Float32Array(COLS * ROWS * 3), 3)
-    this.nor = new THREE.BufferAttribute(new Float32Array(COLS * ROWS * 3), 3)
+    this.pos = new THREE.BufferAttribute(new Float32Array(this.cols * this.rows * 3), 3)
+    this.nor = new THREE.BufferAttribute(new Float32Array(this.cols * this.rows * 3), 3)
     const index: number[] = []
-    for (let r = 0; r < ROWS - 1; r++)
-      for (let c = 0; c < COLS - 1; c++) {
-        const a = r * COLS + c
-        index.push(a, a + COLS, a + 1, a + 1, a + COLS, a + COLS + 1)
+    for (let r = 0; r < this.rows - 1; r++)
+      for (let c = 0; c < this.cols - 1; c++) {
+        const a = r * this.cols + c
+        index.push(a, a + this.cols, a + 1, a + 1, a + this.cols, a + this.cols + 1)
       }
     g.setAttribute('position', this.pos)
     g.setAttribute('normal', this.nor)
-    g.setAttribute('ramp', new THREE.BufferAttribute(new Float32Array(COLS * ROWS).fill(RAMP.snow), 1))
+    g.setAttribute('ramp', new THREE.BufferAttribute(new Float32Array(this.cols * this.rows).fill(RAMP.snow), 1))
     g.setIndex(index)
     this.mesh = new THREE.Mesh(g, terrainMaterial)
     this.mesh.frustumCulled = false
@@ -60,18 +66,18 @@ export class Press {
     if (!this.mesh.visible) return
     if (this.of !== mountain || this.known.size > 400) { this.of = mountain; this.known.clear() }
     // Moves in whole steps, so the snow stays put while the rider passes.
-    const x0 = Math.round(pose.x / STEP_X - COLS / 2) * STEP_X
-    const z0 = Math.round(pose.z / STEP_Z - AHEAD) * STEP_Z
+    const x0 = Math.round(pose.x / STEP_X - this.cols / 2) * STEP_X
+    const z0 = Math.round(pose.z / STEP_Z - this.ahead) * STEP_Z
     const down = prints.map((p) => 1 - smooth(0.05, 0.22, p.y - surface(p.x, p.z, this.corner)))
-    for (let r = 0; r < ROWS; r++) {
+    for (let r = 0; r < this.rows; r++) {
       const z = z0 + r * STEP_Z
       const behind = z - pose.z
       const trail = behind > 0 ? pose.trailX(behind) : NO_TRACK
       const tracked = Math.abs(trail) < 9e5
-      const fade = 1 - smooth(LONG * 0.35, LONG, behind)
-      for (let c = 0; c < COLS; c++) {
+      const fade = 1 - smooth(this.long * 0.35, this.long, behind)
+      for (let c = 0; c < this.cols; c++) {
         const x = x0 + c * STEP_X
-        const i = r * COLS + c
+        const i = r * this.cols + c
         // The nearest thing pressing here: how far away, how hard, and on which side of it this is.
         let [near, hard, side, under] = [9, 0, 0, 0]
         prints.forEach((p, n) => {
@@ -101,12 +107,12 @@ export class Press {
     const { rise } = this
     const lean = [(surface(px + 1, pz, this.corner) - surface(px - 1, pz, this.corner)) / 2, (surface(px, pz + 1, this.corner) - surface(px, pz - 1, this.corner)) / 2]
     const away = Math.hypot(light.x, light.z) || 1
-    for (let r = 0; r < ROWS; r++)
-      for (let c = 0; c < COLS; c++) {
-        const i = r * COLS + c
+    for (let r = 0; r < this.rows; r++)
+      for (let c = 0; c < this.cols; c++) {
+        const i = r * this.cols + c
         const [x, z] = [x0 + c * STEP_X, z0 + r * STEP_Z]
         this.pos.setXYZ(i, x, surface(x, z, this.corner) + rise[i], z)
-        const at = (dc: number, dr: number) => Math.max(0, rise[Math.min(ROWS - 1, Math.max(0, r + dr)) * COLS + Math.min(COLS - 1, Math.max(0, c + dc))])
+        const at = (dc: number, dr: number) => Math.max(0, rise[Math.min(this.rows - 1, Math.max(0, r + dr)) * this.cols + Math.min(this.cols - 1, Math.max(0, c + dc))])
         let gx = (at(1, 0) - at(-1, 0)) / (2 * STEP_X)
         let gz = (at(0, 1) - at(0, -1)) / (2 * STEP_Z)
         // Right under the board it is always in shade: that is what puts it on the ground.

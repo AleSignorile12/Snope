@@ -4,7 +4,7 @@ import { moves } from '../rider/moves'
 import { NO_TRACK, type Pose, type Take } from '../rider/pose'
 import { FALLS } from '../rider/stances/falls'
 import { ACTIONS } from '../rider/stances/stance'
-import { rampAt } from '../world/props'
+import { groundAt, rampAt } from '../world/props'
 import { INTERNAL_HEIGHT, Stage } from '../world/stage'
 import { height, pathSlope, pathX } from '../world/terrain'
 import { ACTS, fallAt, type Ask } from './acts'
@@ -30,6 +30,7 @@ export function poseAt(z: number, ask: Ask, n: number, ride: Ride): Pose {
     take: takeOf(n), move: grabs(ride)[n % grabs(ride).length],
     heading: Math.atan(pathSlope(z)) - body.carve * 0.22,
     pitch: Math.atan((height(pathX(z + 1), z + 1) - height(pathX(z - 1), z - 1)) / 2),
+    ground: groundAt,
     trailX: (behind) => (high > 0.05 && behind < 9 ? NO_TRACK : pathX(z + behind)),
   }
 }

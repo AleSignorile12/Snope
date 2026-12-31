@@ -13,6 +13,7 @@ export function sitSheet(app: HTMLElement, params: URLSearchParams) {
   stage.rider.wear({ board: 'gates', ride: params.get('ride') === 'skis' ? 'skis' : 'board' })
   stage.setTime((params.get('time') ?? 'day') as TimeId)
   stage.setSize(w, h, 2)
+  stage.snowing = params.has('snow')
   const looks: Look[] = [{ x: -1, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0.4, y: -1 }, { x: 1, y: 0.3 }]
   const places = Object.keys(PLACES) as PlaceId[]
   const all = document.createElement('canvas')

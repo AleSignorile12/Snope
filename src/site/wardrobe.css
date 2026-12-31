@@ -1,56 +1,83 @@
-/* The wardrobe: the rider, the rails, what hangs on them. Everything fits a phone held sideways. */
-#wardrobe { width: min(1040px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 32px)); max-width: none; max-height: none; padding: 0; overflow: hidden }
-#wardrobe[open] { display: grid; grid-template: auto 1fr / 1fr 148px 1.3fr }
+/* The wardrobe: the rider on the left, one shelf on the right, and one line about what is chosen. Everything fits a phone held sideways. */
+#wardrobe { width: min(1080px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 32px)); max-width: none; max-height: none; padding: 0; overflow: hidden; overflow: clip }
+#wardrobe[open] { display: grid; grid-template: minmax(0, 1fr) / 1fr 1.35fr }
 #wardrobe > * + * { margin-top: 0 }
-.fit-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 20px 30px }
-.fit-top h2 { margin: 0 auto 0 0 } .fit-top .seg { flex: none }
-.fit-side { padding: 0 20px 30px 30px; display: flex; flex-direction: column; gap: 10px; min-height: 0 }
-#fit-view { flex: 1 1 0; min-height: 0; width: 100%; image-rendering: pixelated; background: #8fcad9; touch-action: none; cursor: grab }
+.fit-side { position: relative; min-width: 0; min-height: 0 }
+#fit-view { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; background: #8fcad9; touch-action: none; cursor: grab }
 #fit-view:active { cursor: grabbing }
-#fit-note { margin: 0; font-size: 15px }
-#rails { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 20px; scrollbar-width: none }
-#rails button { font: 600 17px/1 var(--text); text-align: left; min-height: 48px; padding: 10px 14px; flex: none; transition: padding .2s cubic-bezier(.2, .8, .2, 1) }
-#rails button[aria-pressed='true'] { background: var(--gold); color: var(--ink) }
-#fit-panel { overflow-y: auto; overscroll-behavior: contain; padding: 3px 30px 30px 20px; scrollbar-color: var(--snow) transparent }
-#fit-panel h3 { margin: 24px 0 8px }
-.items { display: grid; grid-template-columns: 1fr 1fr; gap: 4px }
-.items button { display: grid; align-content: start; gap: 6px; text-align: left; padding: 12px 14px; min-height: 76px; background: #ffffff12 }
-.items button strong { font: 600 18px/1.2 var(--text) }
-.items button span { font: 400 15px/1.35 var(--text) }
-.items button[aria-pressed='true'], .items button[aria-pressed='true']:hover { background: var(--snow); color: var(--ink) }
-.items img { width: 100%; height: 22px; object-fit: cover; object-position: 0 0; image-rendering: pixelated }
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px }
-.tiles button { display: flex; flex-direction: column; gap: 0; padding: 0 0 8px; min-height: 0; text-align: center; background: #ffffff12 }
-.tiles img { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 8px; background: #8fcad9; image-rendering: pixelated; transition: translate .2s cubic-bezier(.2, .8, .2, 1) }
-.tiles strong { font: 600 15px/1.2 var(--text); padding: 0 4px; margin: auto }
-.tiles button[aria-pressed='true'] { background: var(--snow); color: var(--ink); box-shadow: 0 0 0 3px var(--gold); z-index: 1; position: relative }
-.said { margin: 12px 0 0; font-size: 17px }
-.patterns { display: flex; flex-wrap: wrap; gap: 4px }
-.patterns button { font: 600 16px/1 var(--text); min-height: 44px; padding: 10px 14px; background: #ffffff12 }
-.patterns button[aria-pressed='true'] { background: var(--snow); color: var(--ink) }
-#fit-panel fieldset { border: 0; margin: 20px 0 0; padding: 0; min-width: 0 }
-#fit-panel legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 17px }
+.fit-side .purse, #fit-random, #fit-save { position: absolute; background: var(--ink); color: var(--snow) }
+.fit-side .purse { left: 16px; top: 16px; padding: 10px 12px; font-size: 18px; line-height: 1 }
+#fit-random, #fit-save { right: 16px; font: 600 16px/1 var(--text); min-height: 40px; padding: 10px 14px }
+#fit-random { top: 16px } #fit-save { bottom: 16px }
+/* What everything being tried on costs together: a bar under the shelf, so nothing ever stands in front of the rider. */
+#fit-bill { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 28px; margin: 0 -28px; box-shadow: inset 0 2px 0 var(--gold) }
+#fit-bill:empty { display: none }
+#fit-bill p { margin: 0; font-size: 16px; line-height: 1.3 } #fit-bill b { font: 400 20px/1 var(--display); color: var(--gold) }
+#fit-bill .row { flex: none; display: flex; gap: 10px; margin: 0 } #fit-bill :is(.go, .quiet) { min-height: 44px; padding: 9px 13px 14px; font: 600 16px/1 var(--text); white-space: nowrap }
+:is(#fit-random, #fit-save):active { transform: translateY(2px) }
+.fit-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 20px 28px 0 }
+.fit-top { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+#rails { display: flex; gap: 26px }
+#rails button { font: 400 20px/1 var(--display); min-height: 48px; padding: 8px 0; opacity: .6; transition: opacity .15s }
+#rails button[aria-pressed='true'] { box-shadow: inset 0 -4px 0 var(--gold); opacity: 1 }
+.fit-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 10px 0 12px; min-height: 48px }
+#fit-parts { display: flex; gap: 4px; margin-left: -12px }
+#fit-parts button { font: 600 17px/1 var(--text); min-height: 44px; padding: 8px 12px; opacity: .75 }
+#fit-parts button[aria-pressed='true'] { background: #ffffff1f; opacity: 1 }
+#fit-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 8px 20px; margin: 0 -8px; scrollbar-color: #ffffff40 transparent }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px }
+.tiles button { position: relative; padding: 18px 6px 4px; min-height: 0; background: #8fcad9 }
+.tiles img { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated }
+.tiles button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--gold) }
+/* The keyboard is on this one: pale, outside the gold of the chosen one. */
+:is(.tiles, .dyes) button:focus-visible { outline: 3px solid var(--snow); outline-offset: 1px; z-index: 1 }
+.tiles button[aria-pressed='true']:focus-visible { outline-offset: 4px }
+#wardrobe .tiles em.purse { position: absolute; left: 0; top: 0; background: var(--ink); color: var(--snow); padding: 5px 8px 6px 6px; font: 600 14px/1 var(--text) }
+#fit-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 92px; padding: 12px 28px; margin: 0 -28px; background: #ffffff12 }
+#fit-foot strong { display: block; font: 400 20px/1.2 var(--display) }
+#fit-foot p { margin: 4px 0 0; font-size: 16px; line-height: 1.3 }
+#fit-do { flex: none } #fit-do i { width: 18px; height: 18px; background: var(--c); box-shadow: 0 0 0 2px #ffffff4d; margin-left: 10px } #fit-do .t + i { margin-left: 14px }
+/* Colours and patterns are the best part, so the way there is the brightest thing in the window. */
+#fit-do .dip { color: var(--ink) } #fit-do .dip::before { background: linear-gradient(var(--gold) calc(100% - 6px), #a8741f 0); box-shadow: none }
+#fit-do .dip i { width: 22px; height: 22px; box-shadow: 0 0 0 2px var(--ink) } #fit-do .quiet + .quiet { margin-left: 10px }
+#fit-parts input { margin-left: 12px; width: 100%; max-width: 260px; font: 600 18px/1.2 var(--text); color: var(--ink); background: var(--snow); border: 0; padding: 8px 10px; user-select: text; -webkit-user-select: text }
+#fit-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0 } #fit-panel fieldset + fieldset { margin-top: 20px }
+#fit-panel legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 16px }
 #fit-panel legend em { font-style: normal; font-weight: 400; margin-left: 10px }
-.dyes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px }
-.dyes button { min-height: 44px; padding: 0; border: 4px solid transparent; transition: scale .15s }
-.dyes button { background: var(--c); background-clip: padding-box }
+#fit-panel fieldset .tiles { grid-template-columns: repeat(5, 1fr); gap: 10px }
+/* Made again with every press, so the gold sits on the button itself instead of sliding. */
+.sides .seg::before { display: none } .sides .seg button[aria-pressed='true'] { background: var(--gold) }
+/* Flags: two for one screen pixel of theirs, as many in a row as fit. */
+#fit-panel fieldset .flags { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px }
+.flags button { padding: 8px; min-height: 44px; background: #ffffff1a } .flags img { width: 48px; margin: auto; aspect-ratio: 3 / 2 }
+#fit-do .dip img { width: 36px; height: 24px; margin-left: 12px; image-rendering: pixelated }
+.dyes { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px }
+.dyes button { min-height: 44px; padding: 0; border: 3px solid transparent; background: var(--c); background-clip: padding-box; transition: scale .15s }
 .dyes button[aria-pressed='true'] { border-color: var(--gold); box-shadow: inset 0 0 0 3px var(--ink) }
 .dyes button:active { scale: .92 }
-@media (hover: hover) { :is(.tiles, .patterns) button[aria-pressed='false']:hover { background: #ffffff33 } .items button[aria-pressed='false']:hover, #rails button[aria-pressed='false']:hover { background: #ffffff26 } #rails button:hover { padding-left: 20px } .dyes button[aria-pressed='false']:hover { border-color: #ffffff80 } }
+@media (hover: hover) { :is(#fit-random, #fit-save):hover { background: var(--gold); color: var(--ink) } :is(#rails, #fit-parts) button:hover { opacity: 1 } .tiles button[aria-pressed='false']:hover { box-shadow: 0 0 0 4px #ffffff66 } .dyes button[aria-pressed='false']:hover { border-color: #ffffff80 } }
 
 @media (max-width: 719px) and (min-height: 521px) {
-  #wardrobe[open] { grid-template: auto 34dvh auto 1fr / minmax(0, 1fr) }
-  .fit-top { padding: 14px 16px; gap: 10px } .fit-top h2 { font-size: 20px }
-  .fit-side { padding: 0 16px 8px } #fit-note { display: none }
-  #rails { flex-direction: row; overflow: auto hidden; padding: 0 16px 8px } #rails button:hover { padding-left: 14px }
-  #fit-panel { padding: 3px 16px 20px } .tiles { grid-template-columns: repeat(3, 1fr) }
+  #wardrobe { width: calc(100vw - 16px); height: calc(100dvh - 16px) }
+  #wardrobe[open] { grid-template: 36dvh minmax(0, 1fr) / minmax(0, 1fr) }
+  .fit-side .purse { left: 10px; top: 10px } :is(#fit-random, #fit-save) { right: 10px } #fit-random { top: 10px } #fit-save { bottom: 10px }
+  .fit-main { padding: 8px 14px 0 } #rails { gap: 12px } #rails button { font: 600 17px/1 var(--text) }
+  .fit-head { margin: 2px 0 6px } #fit-parts { gap: 0; margin-left: -8px } #fit-parts button { font-size: 16px; padding: 8px }
+  #fit-ride .seg button { padding: 8px; font-size: 14px }
+  .tiles { grid-template-columns: repeat(3, 1fr); gap: 10px } #fit-panel fieldset .tiles { grid-template-columns: repeat(4, 1fr) } .dyes { grid-template-columns: repeat(6, 1fr) }
+  #fit-bill { padding: 8px 14px; margin: 0 -14px }
+  #fit-foot { min-height: 76px; padding: 8px 14px; margin: 0 -14px; gap: 12px } #fit-foot strong { font: 600 17px/1.2 var(--text) } #fit-foot p { font-size: 15px; margin-top: 2px }
+  #fit-do :is(.go, .quiet) { min-height: 44px; padding: 9px 12px 13px; font: 600 16px/1 var(--text) } #fit-do .quiet + .dip i { display: none }
 }
 @media (max-height: 520px) {
   #wardrobe { width: calc(100vw - 16px); height: calc(100dvh - 16px) }
-  #wardrobe[open] { grid-template-columns: .8fr 116px 1.4fr }
-  .fit-top { padding: 8px 14px; flex-wrap: nowrap } .fit-top h2 { font-size: 20px } .fit-top :is(.go, .quiet) { min-height: 46px; padding: 9px 16px 14px; font-size: 16px } .fit-top .seg button { padding: 8px 10px; min-height: 40px; font-size: 15px }
-  .fit-side { padding: 0 8px 10px 14px } #fit-note { display: none }
-  #rails button { min-height: 44px; font-size: 16px; padding: 8px 10px }
-  #fit-panel { padding: 3px 14px 14px 8px } .items button { min-height: 0; padding: 8px 10px }
+  #wardrobe[open] { grid-template-columns: .62fr 1fr }
+  .fit-side .purse { left: 10px; top: 10px } :is(#fit-random, #fit-save) { right: 10px } #fit-random { top: 10px } #fit-save { bottom: 10px }
+  .fit-main { padding: 6px 14px 0 } #rails { gap: 18px } #rails button { font: 600 17px/1 var(--text); min-height: 44px }
+  .fit-head { margin: 0 0 4px; min-height: 44px } #fit-parts button { font-size: 16px; padding: 8px 10px } #fit-ride .seg button { padding: 8px; min-height: 40px; font-size: 15px }
+  .tiles { grid-template-columns: repeat(5, 1fr); gap: 8px } #fit-panel { padding-bottom: 12px }
+  #fit-bill { padding: 4px 14px; margin: 0 -14px }
+  #fit-foot { min-height: 58px; padding: 4px 14px; margin: 0 -14px } #fit-foot strong { font: 600 16px/1.2 var(--text) } #fit-foot p { font-size: 15px; margin: 0 }
+  #fit-do :is(.go, .quiet) { min-height: 44px; padding: 9px 12px 13px; font: 600 16px/1 var(--text) } #fit-do .quiet + .dip i { display: none }
 }
 #menu { width: min(540px, calc(100vw - 32px)) }

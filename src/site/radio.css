@@ -1,0 +1,70 @@
+/* The radio card, and the player in the page's radio section, which looks the same. */
+#radio { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 22px 24px 24px; overflow: hidden auto; overscroll-behavior: contain }
+#radio > * + * { margin-top: 16px }
+:is(#radio, #air-set) [hidden] { display: none }
+:is(#radio, #air-set) svg { width: 22px; height: 22px; fill: currentColor; display: block }
+:is(#radio, #air-set) .cross svg { width: 14px; height: 14px }
+:is(#radio, #air-set) button { min-height: 44px }
+:is(#radio, #air-set) .tuner { display: flex; flex-wrap: wrap; gap: 4px }
+:is(#radio, #air-set) .tuner button { padding: 10px 12px; font: 600 16px/1 var(--text); background: #ffffff1f }
+:is(#radio, #air-set) .tuner button[aria-pressed='true'] { background: var(--gold); color: var(--ink) }
+:is(#radio, #air-set) .moods { display: grid; grid-template-columns: 1fr 1fr } :is(#radio, #air-set) .moods button { padding: 8px 2px; line-height: 1.15 }
+:is(#radio, #air-set) .about { margin: 8px 0; font-size: 15px; line-height: 1.35 }
+:is(#radio, #air-set) .pick ul { margin: 0; max-height: 176px; background: #ffffff12 }
+:is(#radio, #air-set) .on-air { display: flex; align-items: center; justify-content: space-between; gap: 14px }
+:is(#radio, #air-set) .what { min-width: 0; flex: 1 }
+:is(#radio, #air-set) .what strong { display: block; font: 400 17px/1.35 var(--display); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+:is(#radio, #air-set) .what span { font-size: 16px; line-height: 1.35 }
+:is(#radio, #air-set) .keys-row { display: flex; gap: 4px }
+:is(#radio, #air-set) .keys-row button { width: 44px; padding: 0; display: grid; place-items: center; background: #ffffff1f }
+:is(#radio, #air-set) .keys-row button:first-child svg { transform: scaleX(-1) }
+:is(#radio, #air-set) .keys-row [data-hush] { background: var(--gold); color: var(--ink) }
+:is(#radio, #air-set) .loud { display: flex; align-items: center; gap: 14px; font: 600 16px/1 var(--text) }
+#radio:is(.other, .none) :is(.loud, .keys-row) { display: none }
+:is(#radio, #air-set) .hint { font-size: 15px; line-height: 1.35 } #radio:is(.other, .none) .hint { display: none }
+:is(#radio, #air-set) input[type='range'] { flex: 1; min-width: 0; height: 44px; margin: 0; appearance: none; background: linear-gradient(#ffffff40 0 0) 50% / 100% 6px no-repeat; cursor: pointer }
+:is(#radio, #air-set) input[type='range']::-webkit-slider-thumb { appearance: none; width: 16px; height: 26px; background: var(--gold); border-radius: 0 }
+:is(#radio, #air-set) input[type='range']::-moz-range-thumb { width: 16px; height: 26px; background: var(--gold); border: 0; border-radius: 0 }
+:is(#radio, #air-set) ul { list-style: none; margin: 0 0 10px; padding: 0; max-height: 212px; overflow: hidden auto; overscroll-behavior: contain }
+:is(#radio, #air-set) ul:empty { display: none }
+:is(#radio, #air-set) li { display: flex; margin: 0 }
+:is(#radio, #air-set) li button:first-child { flex: 1; min-width: 0; text-align: left; padding: 8px 10px; font: 600 16px/1.3 var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+:is(#radio, #air-set) li button[aria-pressed='true'] { color: var(--gold) }
+:is(#radio, #air-set) li button:last-child:not(:only-child) { width: 44px; padding: 0; display: grid; place-items: center; opacity: .7 } :is(#radio, #air-set) li svg { width: 16px; height: 16px }
+@media (hover: hover) { :is(#radio, #air-set) :is(li, .ticks, .tuner) button:hover { background-color: #ffffff2b; opacity: 1 } :is(#radio, #air-set) .tuner button[aria-pressed='true']:hover { background: var(--gold) } }
+:is(#radio, #air-set) .add { position: relative; display: block; width: max-content; max-width: 100% }
+:is(#radio, #air-set) .add input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 16px }
+:is(#radio, #air-set) .add span { display: block; padding: 13px 14px; font: 600 16px/1.1 var(--text); box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold) }
+:is(#radio, #air-set) .add input:focus-visible + span { outline: 3px solid var(--snow); outline-offset: 2px }
+:is(#radio, #air-set) .told { margin: 8px 0 0; font-size: 16px; line-height: 1.35 } :is(#radio, #air-set) .told:empty { display: none }
+/* Two switches, each with a line that says what it does. */
+:is(#radio, #air-set) .ticks { display: grid; gap: 4px; margin-inline: -8px }
+:is(#radio, #air-set) .ticks button { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 8px }
+:is(#radio, #air-set) .ticks i { flex: none; width: 20px; height: 20px; margin-top: 1px; box-shadow: inset 0 0 0 2px currentColor }
+:is(#radio, #air-set) .ticks [aria-pressed='true'] i { box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 5px var(--ink); background: var(--gold) }
+:is(#radio, #air-set) .ticks b { display: block; font: 600 16px/1.35 var(--text) } :is(#radio, #air-set) .ticks small { display: block; font: 400 15px/1.35 var(--text) }
+@media (max-width: 350px) { :is(#radio, #air-set) .on-air { flex-wrap: wrap } :is(#radio, #air-set) .what { flex-basis: 100% } }
+/* A phone held sideways: your songs beside the player. */
+@media (max-height: 520px) {
+  #radio { width: min(700px, calc(100vw - 32px)); max-height: calc(100dvh - 16px); padding: 14px 18px }
+  #radio[open] { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; align-content: start }
+  #radio > * + * { margin-top: 0 } :is(#radio, #air-set) :is(h2, .ticks), #radio > .tuner { grid-column: 1 / -1 } :is(#radio, #air-set) h2 { font-size: 20px }
+  :is(#radio, #air-set) :is(.yours, .pick) { grid-column: 2; grid-row: 3 / span 3 } :is(#radio, #air-set) :is(.on-air, .loud, .hint) { grid-column: 1 }
+  #radio.none .on-air { align-self: start }
+  :is(#radio, #air-set) ul { max-height: 92px } :is(#radio, #air-set) .pick ul { max-height: 88px } :is(#radio, #air-set) .ticks { display: grid; grid-template-columns: 1fr 1fr }
+  #radio.other .ticks { grid-column: 2; grid-row: 3 / span 3; grid-template-columns: 1fr; align-content: start }
+}
+
+/* A note beside Pause, and nothing more: it opens the card. */
+#tune { position: absolute; top: max(16px, env(safe-area-inset-top)); right: calc(max(16px, env(safe-area-inset-right)) + var(--pause, 88px) + 8px); width: 48px; height: 48px; padding: 0; display: grid; place-items: center; background: var(--ink); color: var(--snow); pointer-events: auto }
+#tune:active { transform: translateY(2px) }
+#tune svg { width: 22px; height: 22px; fill: currentColor }
+@media (hover: hover) { #tune:hover { color: var(--gold) } }
+
+/* Matching the earbuds: tap along with a few tocks. */
+#radio .match { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center }
+#radio .match p { grid-column: 1 / -1; margin: 0; font-size: 16px; line-height: 1.35 }
+#radio .match [data-tap] { min-height: 64px; background: var(--gold); color: var(--ink); font: 600 18px/1.2 var(--text); touch-action: manipulation; user-select: none; -webkit-user-select: none }
+#radio .match [data-tap]:active { background: var(--snow) }
+#radio .match [data-enough] { padding-inline: 12px; font: 600 16px/1 var(--text); text-decoration: underline; text-underline-offset: 3px }
+@media (max-height: 520px) { #radio .match { grid-column: 1 / -1 } }

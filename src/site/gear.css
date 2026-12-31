@@ -5,8 +5,9 @@
 .show { position: relative; overflow: hidden }
 #gear { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: pan-y; cursor: grab }
 #gear:active { cursor: grabbing }
-.step { grid-area: 2 / 1; padding: 10px max(5vw, 16px) 20px; display: flex; flex-direction: column; align-items: start; opacity: 0; visibility: hidden; translate: 0 24px; transition: opacity .2s, translate .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .2s }
-.step.on { opacity: 1; visibility: visible; translate: 0 0; transition-delay: .12s, .12s, 0s }
+.step { grid-area: 2 / 1; padding: 10px max(5vw, 16px) 20px; display: flex; flex-direction: column; align-items: start; opacity: 0; pointer-events: none; translate: 0 24px; transition: opacity .2s, translate .35s cubic-bezier(.2, .8, .2, 1) }
+/* Unseen, but Tab and screen readers still find it: keyboard.ts scrolls there. */
+.step.on { opacity: 1; pointer-events: auto; translate: 0 0; transition-delay: .12s }
 .step > .row { margin-top: 20px }
 
 /* Names on the parts, held on by a short line. */

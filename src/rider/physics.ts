@@ -30,7 +30,7 @@ export class Motion {
   step(t: number, pose: Pose, hits: readonly number[]): Drive {
     const dt = t - this.t
     const at = v(pose.x, pose.y, pose.z)
-    const mark = [pose.x, pose.y, pose.z, pose.carve, pose.grab, pose.sit, pose.look?.x, pose.spin, pose.flip, pose.tumble, pose.fall].join()
+    const mark = [pose.x, pose.y, pose.z, pose.carve, pose.brake, pose.crouch, pose.grab, pose.sit, pose.look?.x, pose.spin, pose.flip, pose.tumble, pose.fall].join()
     // The same moment with another pose is a new picture. With the same pose it is a frozen one.
     const fresh = !(dt >= 0 && dt < CUT) || (dt === 0 && mark !== this.mark)
     this.t = t

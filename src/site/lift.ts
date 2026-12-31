@@ -1,3 +1,4 @@
+import { glide } from './glide'
 import { calm } from './steps'
 
 /** Where the window sits in gondola.svg (128 x 150), as brand/lift.mjs draws it. */
@@ -8,11 +9,16 @@ const lift = $('top')
 const pin = lift.querySelector<HTMLElement>('.liftpin')!
 const car = lift.querySelector<HTMLElement>('.car')!
 
+// One small picture, a dot for a dot. As an SVG the browser drew it afresh, larger than the screen, at every step.
+const drawn = new Image()
+drawn.onload = () => $('cabin').querySelector('canvas')!.getContext('2d')!.drawImage(drawn, 0, 0, HOLE.W, HOLE.H)
+drawn.src = new URL('../../brand/gondola.svg', import.meta.url).href
+
 /** Lets the page pull back from the game until it is the window of a lift cabin. Returns how far out it is. */
 export function pullOut(): number {
   // Fixed heights, not the window's: on a phone that one changes while the address bar slides away.
   const room = lift.offsetHeight - pin.offsetHeight
-  const out = room > 0 && !calm.matches ? Math.max(0, Math.min(1, scrollY / room)) : 0
+  const out = room > 0 && !calm.matches ? Math.max(0, Math.min(1, glide.y / room)) : 0
   const W = document.documentElement.clientWidth
   const H = car.offsetHeight
   // The picture is cropped to the window's shape while it shrinks. More goes from the top, to keep the rider in.
@@ -36,10 +42,8 @@ export function pullOut(): number {
   set('--go', `${(goX * out).toFixed(1)}px, ${(goY * out).toFixed(1)}px`)
   set('--crop', `${top.toFixed(1)}px ${left.toFixed(1)}px ${(H - top - h).toFixed(1)}px`)
   const cabin = $('cabin').style
-  cabin.left = `${left - (w * HOLE.x) / HOLE.w}px`
-  cabin.top = `${top - (h * HOLE.y) / HOLE.h}px`
-  cabin.width = `${(w * HOLE.W) / HOLE.w}px`
-  cabin.height = `${(h * HOLE.H) / HOLE.h}px`
+  // Only stretched, never laid out again: scrolling stays light.
+  cabin.transform = `translate(${left - (w * HOLE.x) / HOLE.w}px, ${top - (h * HOLE.y) / HOLE.h}px) scale(${w / HOLE.w}, ${h / HOLE.h})`
   cabin.visibility = out > 0.004 ? 'visible' : 'hidden'
   return out
 }

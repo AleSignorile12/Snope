@@ -1,0 +1,43 @@
+/* Your pets out in the snow. One picture fills the whole window; names sit under their feet, words come in when you go up to one. */
+#friends { width: min(1080px, calc(100vw - 32px)); height: min(660px, calc(100dvh - 32px)); max-width: none; max-height: none; padding: 0; overflow: hidden; overflow: clip; background: #f2f5f7; color: var(--ink) }
+#friends > * + * { margin-top: 0 }
+#friends canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; background: #8fcad9 }
+#friends .hello { position: absolute; z-index: 1; left: 24px; top: 20px; width: max-content; max-width: calc(100% - 96px); padding: 12px 16px 14px; background: var(--ink); color: var(--snow); pointer-events: none; transition: opacity .2s }
+#friends .hello h2 { margin: 0; font-size: 30px; line-height: 1.15 } #friends .hello p { margin: 6px 0 0; font-size: 18px }
+#friends .who { position: absolute; inset: 0; transition: opacity .2s }
+#friends .who button { position: absolute; padding: 0; min-height: 44px; display: grid; justify-items: center; align-items: end }
+#friends .who span { font: 600 15px/1 var(--text); padding: 5px 8px 6px; background: var(--ink); color: var(--snow); white-space: nowrap }
+#friends .who .along span { background: var(--gold); color: var(--ink) }
+/* A heap says nothing until you point at it. */
+#friends .who .snowed span { opacity: 0 }
+#friends .who .snowed:focus-visible span { opacity: 1 }
+@media (hover: hover) { #friends .who .snowed:hover span { opacity: 1 } #friends .who button:hover { z-index: 200 !important } #friends .who button:not(.along):hover span { background: #fff; color: var(--ink) } }
+#friends.near :is(.hello, .who) { opacity: 0 }
+#friends .tells { position: absolute; z-index: 2; right: 40px; top: 50%; translate: 0 -50%; width: 44%; background: var(--ink); color: var(--snow); padding: 28px 30px 30px; clip-path: polygon(0 8px, 8px 8px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px)); animation: told .3s .25s cubic-bezier(.2, .8, .2, 1) backwards }
+#friends .tells[hidden], #friends .tells [hidden] { display: none }
+@keyframes told { from { opacity: 0; transform: translateX(24px) } }
+.calm #friends .tells { animation: none }
+#friends h3 { font: 400 30px/1.15 var(--display); margin: 0 0 12px }
+#friends .tells p { font-size: 19px; line-height: 1.4; margin: 0 0 8px }
+#friends .tells .how { color: var(--gold); font-weight: 600; font-size: 17px; margin: 14px 0 0 } #friends .how:empty { display: none }
+#friends .row { margin-top: 20px }
+@media (max-width: 899px), (max-height: 520px) {
+  #friends { width: calc(100vw - 16px); height: calc(100dvh - 16px) }
+  #friends .hello { left: 6px; top: 6px; padding: 8px 12px 9px } #friends .hello h2 { font-size: 20px } #friends .hello p { font-size: 16px; margin-top: 3px }
+  #friends .who span { font-size: 13px; padding: 3px 5px 4px }
+  #friends .tells { right: 16px; width: 50%; padding: 16px 18px 18px } #friends h3 { font-size: 20px; margin-bottom: 8px; padding-right: 24px } #friends .tells p { font-size: 16px; line-height: 1.35; margin-bottom: 5px } #friends .tells .how { font-size: 16px; margin-top: 8px }
+  #friends .row { margin-top: 12px; gap: 8px } #friends :is(.go, .quiet) { min-height: 46px; padding: 9px 14px 14px; font: 600 16px/1 var(--text) }
+}
+/* Below the X, also with the longest words. */
+@media (max-height: 520px) { #friends .tells { top: calc(50% + 22px) } }
+/* A small phone held sideways: beside the X, so the words get the whole height. */
+@media (max-height: 400px) {
+  #friends .tells { top: 50%; right: 64px; width: 54%; max-height: calc(100% - 12px); overflow: hidden auto; padding: 12px 16px 14px }
+  #friends h3 { margin-bottom: 5px; padding-right: 0 } #friends .tells p { font-size: 15px; line-height: 1.28; margin-bottom: 3px } #friends .tells .how { font-size: 15px; margin-top: 5px }
+  #friends .row { margin-top: 8px; flex-wrap: nowrap } #friends :is(.go, .quiet) { padding-inline: 11px; font-size: 15px; white-space: nowrap }
+}
+/* A phone held upright: the pet above, the words under it. */
+@media (orientation: portrait) and (max-width: 899px) {
+  #friends .tells { left: 10px; right: 10px; width: auto; top: auto; bottom: 10px; translate: none; padding: 20px }
+  @keyframes told { from { opacity: 0; transform: translateY(24px) } }
+}

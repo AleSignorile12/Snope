@@ -1,5 +1,5 @@
 /* The trick guide: pick on one side, watch it on the other. */
-#tricks { width: min(940px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 32px)); max-height: none; padding: 0; overflow: hidden }
+#tricks { width: min(940px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 32px)); max-height: none; padding: 0; overflow: hidden; overflow: clip }
 #tricks[open] { display: grid; grid-template: auto 1fr / 1.618fr 1fr }
 #tricks > * + * { margin-top: 0 }
 .trick-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 20px 30px }
@@ -26,9 +26,9 @@
   #tricks[open] { grid-template: auto auto 1fr / 1fr }
   .trick-top { padding: 16px; display: grid; grid-template-columns: 1fr auto; gap: 10px 14px }
   .trick-top p { grid-row: 3; grid-column: 1 / -1; font-size: 15px }
-  .trick-top .seg { grid-row: 2; grid-column: 1 / -1 }
+  .trick-modes { grid-row: 2; grid-column: 1 / -1 }
   .trick-side { grid-row: 2; padding: 0 16px 12px; display: grid; grid-template-columns: 42% 1fr; gap: 0 14px; align-content: start; overflow: visible }
-  #trick-view { grid-row: 1 / 4 }
+  .trick-show { grid-row: 1 / 4 }
   #trick-name { margin: 0 0 6px; font-size: 20px }
   #trick-how { margin: 8px 0 0; font-size: 16px; line-height: 1.35; min-height: 5.4em }
   #trick-list { padding: 0 16px 20px }
@@ -38,5 +38,46 @@
   .trick-top h2 { font-size: 20px }
   .trick-top p { font-size: 15px }
   #trick-name { margin: 10px 0 6px; font-size: 20px }
-  #trick-view { width: 78% }
+  .trick-show { width: 78% }
 }
+
+/* How to do it with two thumbs: the picture becomes a phone held sideways. */
+.trick-modes { display: flex; flex-wrap: wrap; gap: 10px }
+.trick-show { position: relative }
+.thumbs, #trick-steps { display: none }
+.phone-mode .trick-show { width: 100%; max-width: 360px; border: 8px solid #000; border-radius: 20px; overflow: hidden }
+.phone-mode #trick-view { aspect-ratio: 230 / 112 }
+.phone-mode #trick-keys { display: none }
+.phone-mode #trick-how { min-height: 0; margin-top: 0 }
+.phone-mode .thumbs { display: block; position: absolute; inset: 0; pointer-events: none }
+.thumbs b { position: absolute; width: 15%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); opacity: .35; transition: translate .14s, top .14s, opacity .1s, box-shadow .1s }
+.thumbs b.on { opacity: 1; box-shadow: 0 0 0 4px var(--gold) }
+.lt { left: 13%; top: 42% }
+.rt { right: 8%; top: 60% }
+.thumbs .rt[data-at='style'] { top: 11% }
+/* The part of the screen that counts: anywhere on the right to jump, then its lower or upper half. */
+.zone { position: absolute; left: 50%; right: 0; top: 0; bottom: 0; background: var(--gold); opacity: 0 }
+.zone:not([data-at='']) { opacity: .38 }
+.zone[data-at='grab'] { top: 50% }
+.zone[data-at='style'] { bottom: 50% }
+.phone-mode #trick-steps { display: grid; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; counter-reset: s; font-size: 16px; line-height: 1.35 }
+#trick-steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; padding: 3px 8px }
+#trick-steps li::before { content: counter(s) }
+#trick-steps li.on { background: var(--gold); color: var(--ink) }
+@media (max-width: 719px) {
+  .phone-mode .trick-side { display: block }
+  .phone-mode .trick-show { margin: 0 auto 10px; max-width: min(100%, 38svh) }
+  .phone-mode #trick-steps { font-size: 15px; margin-top: 8px; gap: 1px }
+}
+@media (max-width: 719px) and (max-height: 760px), (max-height: 520px) { .phone-mode #trick-how { display: none } }
+/* Small screens: only the step that is happening, so the list stays in view. All steps share one place, so nothing jumps. */
+@media (max-width: 719px), (max-height: 520px) {
+  :where(html:not(.calm)) .phone-mode :is(#trick-how, #trick-count) { display: none }
+  :where(html:not(.calm)) .phone-mode #trick-steps li { grid-area: 1 / 1; visibility: hidden }
+  :where(html:not(.calm)) .phone-mode #trick-steps li.on { visibility: visible }
+}
+@media (max-width: 719px) { :where(.calm) .phone-mode .trick-side { max-height: 45svh; overflow-y: auto } }
+@media (max-height: 520px) and (min-width: 720px) { .phone-mode .trick-show { width: 100%; border-width: 6px } .trick-top { gap: 10px 14px } .trick-top .trick-modes { margin-left: auto } .trick-side { padding-bottom: 10px } }
+@media (max-width: 360px) { .phone-mode .trick-top { padding: 10px 16px; gap: 6px 10px } .phone-mode .trick-modes { gap: 6px } .phone-mode .trick-modes .seg button { font-size: 14px; padding: 8px 7px } }
+/* Left-handed: the two halves of the phone swap. */
+.lefty .lt { left: auto; right: 13% } .lefty .rt { right: auto; left: 8% } .lefty .zone { left: 0; right: 50% }

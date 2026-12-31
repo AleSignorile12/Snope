@@ -34,7 +34,7 @@ export const SKI_TAKES: Takes = {
   tuck: [
     skis({ hip: 0.68, back: 0.22, fold: 1.05, open: 0, nod: 0.75, knee: [0.2, 0.15, -1], arms: both([0.1, -0.26, -0.12], [-0.08, -0.24, -0.4]), pole: [0.22, 0.75, 0.65] }),
     skis({ hip: 0.6, back: 0.26, fold: 0.7, open: 0, nod: 0.75, knee: [0.45, 0.15, -1], arms: both([0.24, -0.26, -0.12], [0.24, -0.44, -0.34]), pole: [0.35, 0.1, 0.95] }),
-    skis({ hip: 0.7, back: 0.16, fold: 1.25, open: 0, nod: 0.75, arms: both([0.14, -0.14, 0.2], [0.18, -0.22, 0.48]), pole: [0.12, 0.35, 0.95] }),
+    skis({ hip: 0.7, back: 0.16, fold: 1.25, open: 0, nod: 0.75, arms: both([0.16, -0.25, 0.06], [0.2, -0.51, 0.09]), pole: [0.15, -0.9, 0.35] }),
   ],
   // The snow plough; a hard stop across the hill; the same the other way.
   brake: [

@@ -3,8 +3,11 @@ import { RAMP } from '../look/palettes'
 import type { PlaceId } from '../look/places'
 import { seeded } from './random'
 
-/** One mountain, from the summit at z = 0 down to the village. Downhill is -z. */
-export const LENGTH = 3600
+/** One mountain, from the summit at z = 0 down to the village. Downhill is -z. The shortest is this long. */
+const LENGTH = 3600
+/** Each mountain is longer than the one before: metres put in above the lake, STRETCH metres down. More room, more points. */
+const EXTRA: Record<PlaceId, number> = { alps: 0, japan: 450, patagonia: 950, norway: 1600 }
+export const STRETCH = 2345
 /** How far to each side the runs, the finds and the map reach. You can keep riding past it, there is no end. */
 export const EDGE = 400
 export const SLOPE = 0.2
@@ -15,6 +18,10 @@ const CELL = 5
 /** Side runs: where they leave the main run, where they come back, and how far out they swing. */
 export type SideRun = [from: number, to: number, out: number]
 export interface Mountain {
+  place: PlaceId
+  /** Metres from top to bottom, and how many of them the shortest mountain doesn't have. */
+  length: number
+  extra: number
   phase: [number, number, number]
   runs: SideRun[]
   lake: { x: number; z: number; rx: number; rz: number }
@@ -35,14 +42,18 @@ function shape(place: PlaceId): Mountain {
   const turn = Math.PI * 2
   const phase: Mountain['phase'] = [rand() * turn, rand() * turn, rand() * turn]
   const s = rand() < 0.5 ? -1 : 1
+  const extra = EXTRA[place]
   const runs: SideRun[] = [
     [380, 1640, s * (125 + rand() * 30)],
-    [1480, 2860, -s * (135 + rand() * 30)],
-    [2300, 3120, s * (90 + rand() * 25)],
+    [1480, 2860 + extra, -s * (135 + rand() * 30)],
+    [2300 + extra, 3120 + extra, s * (90 + rand() * 25)],
   ]
-  const z = -(2440 + rand() * 120)
+  const z = -(2440 + extra + rand() * 120)
   const x = A[0] * Math.sin(W[0] * z + phase[0]) + A[1] * Math.sin(W[1] * z + phase[1])
-  return { phase, runs, lake: { x, z, rx: 78, rz: 38 }, canyon: 950 + rand() * 120 }
+  const canyon = 950 + rand() * 120
+  // The longer ones have a fourth side run.
+  if (extra) runs.push([1760, 2240 + extra, s * (100 + rand() * 40)])
+  return { place, length: LENGTH + extra, extra, phase, runs, lake: { x, z, rx: 78, rz: 38 }, canyon }
 }
 
 /** The mountain everything is standing on right now. There is only ever one. */
@@ -50,6 +61,9 @@ export let mountain = shape('alps')
 export function setMountain(place: PlaceId) {
   mountain = shape(place)
 }
+
+/** Where something d metres down the shortest mountain is on this one. */
+export const down = (d: number) => (d < STRETCH ? d : d + mountain.extra)
 
 /** Sideways position of the main run at a given z. */
 export const pathX = (z: number) => {
@@ -81,7 +95,7 @@ export function offRun(x: number, z: number): number {
 /** Same curves for the shader, which draws old tracks down every run. */
 export const RUNS_GLSL = /* glsl */ `
 uniform vec3 uPath;
-uniform vec3 uRuns[3];
+uniform vec3 uRuns[4];
 uniform vec4 uLake;
 float pathX(float z) {
   return ${A.map((a, i) => `${a.toFixed(1)} * sin(${W[i].toFixed(8)} * z + uPath[${i}])`).join(' + ')};
@@ -91,7 +105,7 @@ float pathX(float z) {
 /** Height the slope falls to, flattening out into the valley. */
 function fall(z: number): number {
   const d = -z
-  const [a, b, end] = [3180, 3450, 0.03]
+  const [a, b, end] = [down(3180), down(3450), 0.03]
   if (d <= a) return -SLOPE * d
   const t = Math.min(d, b) - a
   return -SLOPE * a - SLOPE * t + ((SLOPE - end) * t * t) / (2 * (b - a)) - Math.max(0, d - b) * end
@@ -101,13 +115,13 @@ export function height(x: number, z: number): number {
   const { phase: p, lake, canyon } = mountain
   const side = Math.max(0, offRun(x, z) - 14)
   const rough = Math.min(1, side / 40)
-  const valley = 1 - smooth(3150, 3350, -z)
+  const valley = 1 - smooth(down(3150), down(3350), -z)
   const first = Math.sign(x - pathX(z)) === Math.sign(mountain.runs[0][2]) ? 1 : 0
   const gorge = first * smooth(190, 60, Math.abs(-z - canyon))
   const roll = 1.1 * Math.sin(0.0748 * z + 0.03 * x + p[1]) + 0.45 * Math.sin(0.194 * z - 0.05 * x + 2)
   const hills =
     7 * Math.sin(0.0598 * z + 0.045 * x + p[0]) * Math.sin(0.03 * x + 0.0449 * z) +
-    2.2 * Math.sin(0.254 * z + 0.11 * x) + 1.4 * Math.sin(0.19 * x - 0.165 * z)
+    1.1 * Math.sin(0.254 * z + 0.11 * x) + 0.8 * Math.sin(0.19 * x - 0.165 * z)
   const knolls = 10 * Math.sin(0.017 * x + p[2]) * Math.sin(0.011 * z + p[1]) * Math.min(1, side / 120)
   // Banks between the runs, which close in to walls in the canyon.
   const reach = 62 - 38 * gorge
@@ -176,7 +190,9 @@ function patch(x0: number, z0: number, cols: number, rows: number, cell: number,
 export const buildGround = (cx: number, cz: number) => patch(cx * CHUNK, -cz * CHUNK, CHUNK / CELL, CHUNK / CELL, CELL, 0)
 /** The mountain in one coarse sheet around x, for everything too far away to need detail. Moves in whole squares, so nothing shifts. */
 export const FAR_STEP = 240
-export const buildFarGround = (x: number) => patch(Math.round(x / FAR_STEP) * FAR_STEP - 900, 120, 60, 152, 30, 2.5, farHeight)
+/** Where the sheet begins, how big its squares are, and how many lie side by side. */
+export const [FAR_TOP, FAR_CELL, FAR_COLS] = [120, 30, 60]
+export const buildFarGround = (x: number) => patch(Math.round(x / FAR_STEP) * FAR_STEP - 900, FAR_TOP, FAR_COLS, Math.ceil((mountain.length + 960) / FAR_CELL), FAR_CELL, 2.5, farHeight)
 /** Heights already worked out, so moving the sheet only costs the new strip. */
 const far = { of: mountain, known: new Map<number, number>() }
 const farHeight = (x: number, z: number) => {

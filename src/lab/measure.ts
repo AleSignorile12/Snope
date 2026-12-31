@@ -1,9 +1,10 @@
 import { PALETTES, type TimeId } from '../look/palettes'
+import type { PlaceId } from '../look/places'
 import { demoPose } from '../game/demo'
 import { INTERNAL_HEIGHT, Stage } from '../world/stage'
 
-/** /lab?sheet=measure: how calm the picture is, and what it costs. */
-export function measure(app: HTMLElement) {
+/** /lab?sheet=measure: how calm the picture is, and what it costs. &place=japan&snow=1: there, while it snows. */
+export function measure(app: HTMLElement, params: URLSearchParams) {
   const W = 480
   const H = INTERNAL_HEIGHT
   const canvas = document.createElement('canvas')
@@ -13,6 +14,8 @@ export function measure(app: HTMLElement) {
   const g = small.getContext('2d', { willReadFrequently: true })!
   const test = new Stage(canvas)
   test.setSize(W, H, 4)
+  test.setPlace((params.get('place') ?? 'alps') as PlaceId)
+  test.snowing = params.has('snow')
   const grab = (t: number) => {
     test.render(t, demoPose(t))
     g.drawImage(canvas, 0, 0, W, H)

@@ -6,9 +6,11 @@
 #fits:focus-visible { outline-offset: -6px }
 .fits-text { padding: 30px max(5vw, 16px) 50px }
 .fits-text .lead { margin-bottom: 20px }
-#fit-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 20px }
+#fit-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 20px }
 #fit-row button { display: flex; flex-direction: column; padding: 0 0 10px; background: #fff3dd80; text-align: center }
 #fit-row img { display: block; width: 100%; height: auto; aspect-ratio: 1.25; object-fit: cover; object-position: 50% 20%; image-rendering: pixelated; margin-bottom: 8px; background: #8fcad9 }
+/* The price lies at the foot of the picture, off everybody's face. */
+#fit-row em.purse { margin-top: calc(80% - 24px) }
 #fit-row strong { font: 600 16px/1.2 var(--text); margin: auto; padding: 0 4px }
 #fit-row button[aria-pressed='true'] { background: var(--ink); color: var(--snow); box-shadow: 0 0 0 4px var(--ink) }
 @media (hover: hover) { #fit-row button[aria-pressed='false']:hover { background: var(--snow) } }

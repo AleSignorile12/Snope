@@ -1,5 +1,5 @@
 /* The end of the page: a clearing at night where the rider plays and you throw snowballs. */
-.yard { background: var(--night); color: var(--snow); position: relative }
+.yard { background: var(--night); color: var(--snow); position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
 .yard-text { padding: 40px max(5vw, 16px) 0 }
 .yard-text h2 { margin-bottom: 12px }
 .yard-show { position: relative; overflow: hidden; height: clamp(370px, 50svh, 440px) }
@@ -10,7 +10,17 @@
 #yard-says:empty { display: none }
 /* Same snow as the picture, so the ground simply goes on. */
 .yard-foot { background: #4866a3; padding: 4px max(5vw, 16px) 34px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px }
+/* Its words change while you press: the press belongs to the button, not to a letter. */
+.yard-foot .t { pointer-events: none }
 #yard-count { font: 400 20px/1 var(--display); min-width: 5em }
+/* The way back up: the twin of Scroll down. */
+.yard-up { background: #4866a3; padding: 0 16px 34px; display: flex; justify-content: center }
+#up { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 18px; background: var(--ink); color: var(--snow); font: 400 20px/1 var(--display); text-decoration: none }
+#up svg { width: 20px; height: 20px; fill: var(--gold); animation: lift 1.6s steps(4) infinite }
+@keyframes lift { 0%, 40%, 100% { translate: 0 3px } 70% { translate: 0 -5px } }
+@media (hover: hover) { #up:hover { background: var(--gold); color: var(--ink) } #up:hover svg { fill: currentColor } }
+:where(.calm) #up svg { animation: none }
+@media (min-width: 1100px) { .yard-up { position: absolute; right: max(5vw, 16px); bottom: 34px; padding: 0 } }
 @media (min-width: 900px) {
   /* Room for the words in the sky, beside the moon. */
   .yard-text { position: absolute; z-index: 1; max-width: 720px; pointer-events: none }
@@ -22,4 +32,4 @@
   #yard-count { grid-column: 1 / -1; text-align: center }
 }
 @media (max-height: 520px) { .yard-show { height: 78svh } }
-@media (prefers-reduced-motion: reduce) { .yard-foot > * { display: none } .yard-text p { display: none } #yard-view { cursor: default } }
+:where(.calm) :is(.yard-foot > *, .yard-text p) { display: none } :where(.calm) #yard-view { cursor: default }

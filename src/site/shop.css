@@ -1,0 +1,20 @@
+/* Coins, prices and padlocks. A coin is a gold square with cut corners and a darker edge. */
+.purse { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 0 }
+.purse::before { content: ''; flex: none; display: inline-block; width: 12px; height: 12px; background: linear-gradient(90deg, transparent 5px, #a86a1c 5px 7px, transparent 7px) 0 50% / 100% 6px no-repeat, var(--gold); clip-path: polygon(0 3px, 3px 3px, 3px 0, 9px 0, 9px 3px, 12px 3px, 12px 9px, 9px 9px, 9px 12px, 3px 12px, 3px 9px, 0 9px) }
+.hud .purse { display: flex; align-items: center }
+.hud .purse dt, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+#fit-row button { position: relative }
+:is(.fits, .picks) em.purse { position: absolute; top: 0; left: 0; z-index: 1; font: 600 14px/1 var(--text); background: var(--ink); color: var(--snow); padding: 5px 7px }
+
+#picks em.purse { left: auto; right: 0; top: 0 }
+/* A closed mountain has a small padlock on its corner. */
+.seg .locked { opacity: .72 }
+.seg .locked::before { content: ''; position: absolute; right: 3px; top: 4px; width: 8px; height: 10px; background: linear-gradient(var(--gold) 0 0) 0 100% / 8px 6px no-repeat, linear-gradient(var(--gold) 0 0) 1px 1px / 2px 4px no-repeat, linear-gradient(var(--gold) 0 0) 5px 1px / 2px 4px no-repeat, linear-gradient(var(--gold) 0 0) 1px 0 / 6px 2px no-repeat }
+.seg .locked[aria-pressed='true'] { opacity: 1 } .seg .locked[aria-pressed='true']::before { filter: brightness(.25) }
+:is(#shop, #over) p { font-size: 18px }
+@media (max-width: 520px) { :is(#shop, #over) { padding: 20px } :is(#shop, #over) h2 { font-size: 20px } :is(#shop, #over) :is(.go, .quiet) { font: 600 17px/1 var(--text); padding-inline: 18px } }
+/* Little room: smaller names, so the price fits beside them. */
+@media (max-width: 899px), (max-height: 520px) { .picks strong { font: 600 16px/1.2 var(--text) } }
+@media (max-width: 360px) { .tools .seg button { padding-inline: 7px; font-size: 14px } }
+/* The narrowest phones: rows of the pause menu wrap instead of running off the side. */
+@media (max-width: 360px) { #menu .menu-side { grid-template-columns: minmax(0, 1fr) } #menu .row { flex-wrap: wrap } #menu .seg button { padding-inline: 8px; font-size: 14px } #menu .seg .locked::before { right: 0 } }

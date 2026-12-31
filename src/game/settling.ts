@@ -15,6 +15,7 @@ const SIT = 0.75
 export class Settling {
   sit = 0
   private lift = 0
+  private off = 0
   private fall = 0
   private tumble = 0
   private land = 0
@@ -23,10 +24,13 @@ export class Settling {
   /** down: seconds left before riding on after a fall. */
   step(dt: number, now: { air: boolean; down: number; resting: boolean }) {
     this.sit = walk(this.sit, now.resting ? 1 : 0, dt / SIT)
-    this.tumble = now.down > 0 ? walk(this.tumble, 1, dt / TUMBLE) : 0
+    // Off the same clock as the snow, so both wait for the landing.
+    this.tumble = now.down > 0 ? Math.min(1, (DOWN - now.down + dt) / TUMBLE) : 0
     if (now.down <= RISE) this.fall = walk(this.fall, 0, dt / RISE)
     else if (this.tumble > 0.55) this.fall = walk(this.fall, 1, dt / DROP)
-    this.lift = ease(this.lift, now.air ? 1 : 0, now.air ? 9 : 14, dt)
+    // In two steps, so it starts gently too.
+    this.off = ease(this.off, now.air ? 1 : 0, now.air ? 16 : 24, dt)
+    this.lift = ease(this.lift, this.off, now.air ? 16 : 24, dt)
     this.hit = now.air ? 0 : ease(this.hit, 0, 4.5, dt)
     this.land = ease(this.land, this.hit, 14, dt)
   }

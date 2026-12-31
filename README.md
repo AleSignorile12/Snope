@@ -10,7 +10,7 @@ It's real 3D, drawn small and turned into pixel art while you play. There's no g
 
 ## What's in it
 
-- **Four open mountains:** the Alps, Japan, Norway and Patagonia, each 3.6 km from summit to village. There are side runs, a lift and ten things to find on each. The sides have no walls.
+- **Four open mountains:** the Alps, Japan, Patagonia and Norway, each 3.6 km from summit to village. There are side runs, a lift and ten things to find on each. The sides have no walls.
 - **Board or skis,** with the real names for spins, flips and grabs, combos worth up to four times the points, and a guide that shows you how.
 - **A wardrobe** with more than eighty things to wear. Some are sensible.
 - **Day, golden hour and night,** whenever you like.
@@ -60,7 +60,7 @@ Built with TypeScript, [Vite](https://vite.dev) and [Three.js](https://threejs.o
 
 ## Still to come
 
-A companion that rides along, a jazz radio, races, and phones. None of it is in the game yet.
+A jazz radio, races, and phones. None of it is in the game yet.
 
 ## Credits
 

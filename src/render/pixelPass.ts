@@ -16,7 +16,11 @@ float dist(ivec2 p) {
   float z = texelFetch(uWorldDepth, p, 0).r * 2.0 - 1.0;
   return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x));
 }
-int kindAt(ivec2 p) { return int(texelFetch(uWorld, min(p, textureSize(uWorld, 0) - 1), 0).r * 15.0 + 0.5); }
+int kindAt(ivec2 p) {
+  vec4 w = texelFetch(uWorld, min(p, textureSize(uWorld, 0) - 1), 0);
+  int kind = int(w.r * 15.0 + 0.5);
+  return kind == ${RAMP.lamp} && w.b > 0.03 && w.b < 0.9 ? ${RAMP.snow} : kind;
+}
 void main() {
   ivec2 o = ivec2(gl_FragCoord.xy) * P;
   int middle = kindAt(o + P / 2);
@@ -43,11 +47,25 @@ uniform sampler2D uWorld, uWorldDepth, uRider, uRiderDepth, uCells;
 uniform vec3 uFills[${KINDS * 3}];
 uniform vec3 uHaze, uOutline;
 uniform float uScale, uRiderPixel;
+uniform vec2 uNearFar;
 const float P = ${DOT_PITCH.toFixed(1)};
+
+float metres(sampler2D depth, ivec2 p) {
+  float z = texelFetch(depth, p, 0).r * 2.0 - 1.0;
+  return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x));
+}
 
 vec3 world(vec2 at) {
   vec4 w = texelFetch(uWorld, ivec2(at), 0);
   int kind = int(w.r * 15.0 + 0.5);
+  // Lamplight on snow comes as a lamp that is neither lit nor dark: how strong, and whether the snow under it is in the shade.
+  float warm = 0.0;
+  if (kind == ${RAMP.lamp} && w.b > 0.03 && w.b < 0.9) {
+    int v = int(w.b * 16.0 + 0.5) + 1;
+    warm = float(v / 2) * 0.034;
+    w.b = float(v % 2);
+    kind = ${RAMP.snow};
+  }
   vec3 fill = mix(uFills[kind * 3], uFills[kind * 3 + 1], w.b);
   vec2 cell = floor(at / P);
   vec4 c = texelFetch(uCells, ivec2(cell), 0);
@@ -56,7 +74,7 @@ vec3 world(vec2 at) {
     float soft = 0.6 / uScale;
     fill = mix(fill, uFills[kind * 3 + 2], 1.0 - smoothstep(r - soft, r + soft, length(at - (cell + 0.5) * P)));
   }
-  return mix(fill, uHaze, w.a);
+  return mix(min(fill + uFills[${RAMP.lamp * 3}] * warm, 1.0), uHaze, w.a);
 }
 
 // Characters live on their own, chunkier pixel grid.
@@ -86,7 +104,16 @@ void main() {
     outColor = vec4(c, 1.0);
     return;
   }
-  for (int i = 0; i < 4; i++) if (riderAt(q + near[i]).a > 0.0) { outColor = vec4(uOutline, 1.0); return; }
+  for (int i = 0; i < 4; i++) if (riderAt(q + near[i]).a > 0.0) {
+    outColor = vec4(uOutline, 1.0);
+    // Below whatever stands or slides on the snow there is no ink but the shade it presses into it: ink there cuts it loose from the ground.
+    if (i == 2) {
+      ivec2 p = min(ivec2((vec2(q) + 0.5) * uRiderPixel), textureSize(uWorldDepth, 0) - 1);
+      float off = metres(uRiderDepth, q + near[i]) - metres(uWorldDepth, p);
+      if (int(texelFetch(uWorld, p, 0).r * 15.0 + 0.5) == ${RAMP.snow} && off > -0.12 && off < 0.3) outColor = vec4(mix(uFills[${RAMP.snow * 3 + 1}], uOutline, 0.1), 1.0);
+    }
+    return;
+  }
   outColor = vec4(world(at), 1.0);
 }`
 

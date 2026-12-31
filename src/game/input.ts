@@ -1,4 +1,5 @@
 import type { Gaze } from './gaze'
+import { hand } from './hand'
 import type { Controls } from './run'
 
 export type Action = 'left' | 'right' | 'faster' | 'slower' | 'jump' | 'grab'
@@ -15,18 +16,22 @@ export const KEYS: Record<string, Action> = {
 /** While sitting, this much of the screen from the top is for looking around. Below it are the thumbs. */
 const VIEW = 0.6
 
+const STILL = ['touchstart', 'touchend', 'contextmenu', 'selectstart']
+
 /** Keyboard and touch, turned into Controls. Only listens while attached. */
 export class Input {
   private held = new Set<string>()
   private stick: { id: number; x: number; y: number; dx: number; dy: number } | null = null
   /** The finger that is looking around, while the rider sits. */
   private eye: { id: number; x: number; y: number } | null = null
+  private pressed = false
   private thumbs = new Map<number, 'jump' | 'grab' | 'style'>()
 
-  constructor(private surface: HTMLElement, private airborne: () => boolean, private knob: HTMLElement, private sitting: () => boolean, private gaze: Gaze) {}
+  constructor(private surface: HTMLElement, private airborne: () => boolean, private knob: HTMLElement, private sitting: () => boolean, private gaze: Gaze, private carried: () => boolean) {}
 
   private down = (e: KeyboardEvent) => {
-    if (!KEYS[e.code] || e.ctrlKey) return
+    // A window is open over the ride: its keys are its own.
+    if (!KEYS[e.code] || e.ctrlKey || document.querySelector('dialog[open]')) return
     if (e.metaKey || e.altKey) {
       // Cmd or Alt with an arrow is "previous page". Not in the middle of a ride.
       if (e.code.startsWith('Arrow')) e.preventDefault()
@@ -35,6 +40,7 @@ export class Input {
     // Let focused buttons keep their own Space.
     if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return
     e.preventDefault()
+    if (!e.repeat) this.pressed = true
     this.held.add(e.code)
   }
   private up = (e: KeyboardEvent) => this.held.delete(e.code)
@@ -43,15 +49,19 @@ export class Input {
     if (e.target !== this.surface) return
     e.preventDefault()
     this.surface.setPointerCapture(e.pointerId)
-    if (this.sitting() && e.clientY < innerHeight * VIEW) {
+    this.pressed = true
+    // Being carried up the mountain, there is nothing to steer: all of the screen is the view.
+    if (this.carried() || (this.sitting() && e.clientY < innerHeight * VIEW)) {
       if (this.eye) return
       this.eye = { id: e.pointerId, x: e.clientX, y: e.clientY }
       if (e.pointerType !== 'mouse') this.gaze.touch()
-    } else if (e.clientX < innerWidth / 2 && !this.stick) {
+    } else if (e.clientX < innerWidth / 2 !== hand.lefty && !this.stick) {
       this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }
       this.drawKnob()
     } else this.thumbs.set(e.pointerId, !this.airborne() ? 'jump' : e.clientY < innerHeight / 2 ? 'style' : 'grab')
   }
+  /** Phones start marking text, or show a magnifying glass, on a long press or a double tap. Not while playing. */
+  private still = (e: Event) => e.cancelable && e.preventDefault()
   private drag = (e: PointerEvent) => {
     if (e.pointerType === 'mouse') this.gaze.point((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1)
     else if (this.eye?.id === e.pointerId) {
@@ -84,6 +94,8 @@ export class Input {
     addEventListener('keydown', this.down)
     addEventListener('keyup', this.up)
     addEventListener('blur', this.clear)
+    getSelection()?.removeAllRanges()
+    for (const type of STILL) this.surface.addEventListener(type, this.still, { passive: false })
     this.surface.addEventListener('pointerdown', this.start)
     this.surface.addEventListener('pointermove', this.drag)
     this.surface.addEventListener('pointerup', this.end)
@@ -94,6 +106,7 @@ export class Input {
     removeEventListener('keydown', this.down)
     removeEventListener('keyup', this.up)
     removeEventListener('blur', this.clear)
+    for (const type of STILL) this.surface.removeEventListener(type, this.still)
     this.surface.removeEventListener('pointerdown', this.start)
     this.surface.removeEventListener('pointermove', this.drag)
     this.surface.removeEventListener('pointerup', this.end)
@@ -105,6 +118,7 @@ export class Input {
     this.held.clear()
     this.thumbs.clear()
     this.stick = this.eye = null
+    this.pressed = false
     this.drawKnob()
   }
 
@@ -120,6 +134,8 @@ export class Input {
 
   read(): Controls {
     const thumb = [...this.thumbs.values()]
+    const press = this.pressed
+    this.pressed = false
     const dead = (v: number) => (Math.abs(v) < 0.18 ? 0 : v)
     const keysX = Number(this.on('right')) - Number(this.on('left'))
     const keysY = Number(this.on('faster')) - Number(this.on('slower'))
@@ -131,6 +147,7 @@ export class Input {
       jump: this.on('jump') || thumb.includes('jump'),
       grab: this.on('grab') || thumb.includes('grab'),
       style: thumb.includes('style'),
+      press,
     }
   }
 }

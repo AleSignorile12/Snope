@@ -1,0 +1,14 @@
+/* The pet that comes with a mountain. */
+#joined { padding: 0; overflow: hidden auto; max-height: calc(100% - 24px) }
+#joined canvas { display: block; width: 100%; height: auto; image-rendering: pixelated }
+#joined > div { margin: 0; padding: 20px 30px 28px }
+#joined p { font-size: 18px }
+#joined .row { margin-top: 20px }
+#joined .cross { background-color: var(--ink) }
+@media (max-width: 520px) { #joined > div { padding: 16px 20px 20px } #joined h2 { font-size: 20px } #joined :is(.go, .quiet) { font: 600 17px/1 var(--text); padding-inline: 18px } }
+/* A phone on its side: the picture beside the words. */
+@media (max-height: 560px) {
+  #joined[open] { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; width: min(700px, calc(100vw - 32px)) }
+  #joined > div { padding: 16px 20px } #joined h2 { font-size: 20px } #joined p { font-size: 16px }
+  #joined :is(.go, .quiet) { font: 600 17px/1 var(--text); padding-inline: 18px }
+}

@@ -3,6 +3,7 @@ import type { Ride } from '../rider/board'
 import type { Pose } from '../rider/pose'
 import { Preview } from '../rider/preview'
 import type { Outfit } from '../rider/rider'
+import { setLabel } from './buttons'
 import { Romp } from './romp'
 import { calm } from './steps'
 
@@ -47,6 +48,10 @@ export function yard(worn: Required<Outfit>) {
     if (what === 'up') {
       back = 0
       say(line('revenge'))
+    } else if (what === 'thud') puff(romp.x, ground(), 14)
+    else if (what === 'free') {
+      puff(romp.x, ground() - 8, 16)
+      say(line('free'))
     } else {
       puff(romp.x, ground(), 7)
       if (Math.random() < 0.3) say(line('trick'))
@@ -59,8 +64,19 @@ export function yard(worn: Required<Outfit>) {
   /** Middle of the rider in the picture. */
   const body = () => ({ x: romp.x, y: ground() - 24 - (pose?.y ?? 0) * 28 - (romp.lying ? -14 : 0) })
 
+  /** Under the snow, a tap on the heap is a scoop, as on the mountain. Anywhere else is still a throw. */
+  const scoop = () => {
+    romp.scoop()
+    puff(romp.x + (Math.random() - 0.5) * 40, ground() - 10, 8)
+  }
+  /** When you last did something here. Frozen, the clearing only moves for a while after that. */
+  let awake = -1e9
+  $('yard').addEventListener('click', () => (awake = performance.now()))
+  const thrower = $('yard-throw')
+  let digs = false
   const toss = (x: number, y: number) => {
-    if (balls.length < 4) balls.push({ x0: W / 2 + (x - W / 2) * 0.4, y0: H + 6, x, y, t: 0 })
+    // Far more than anyone can click: it only stops a machine.
+    if (balls.length < 30) balls.push({ x0: W / 2 + (x - W / 2) * 0.4, y0: H + 6, x, y, t: 0 })
   }
   const land = (b: Ball) => {
     const at = body()
@@ -154,7 +170,11 @@ export function yard(worn: Required<Outfit>) {
   const step = (dt: number) => {
     clock += dt
     pose = romp.step(dt)
-    if (!romp.flying && Math.abs(romp.going) > 8 && Math.abs((track[track.length - 1] ?? -99) - romp.x) > 5) track.push(Math.round(romp.x))
+    if (romp.digging !== digs) {
+      digs = romp.digging
+      setLabel(thrower, digs ? 'Dig them out' : 'Throw a snowball')
+    }
+    if (!romp.flying && !romp.lying && Math.abs(romp.going) > 8 && Math.abs((track[track.length - 1] ?? -99) - romp.x) > 5) track.push(Math.round(romp.x))
     if (track.length > 40) track.shift()
     for (const b of balls) b.t += dt
     while (balls.length && balls[0].t >= FLIGHT) land(balls.shift()!)
@@ -177,15 +197,18 @@ export function yard(worn: Required<Outfit>) {
   canvas.addEventListener('click', (e) => {
     if (calm.matches) return
     const r = canvas.getBoundingClientRect()
-    toss((e.clientX - r.left) / S, (e.clientY - r.top) / S)
+    const [x, y] = [(e.clientX - r.left) / S, (e.clientY - r.top) / S]
+    if (romp.digging && Math.abs(x - romp.x) < 36 && y > ground() - 40) scoop()
+    else toss(x, y)
   })
-  $('yard-throw').addEventListener('click', () => {
+  thrower.addEventListener('click', () => {
+    if (romp.digging) return scoop()
     // Aims where they are about to be. Mostly.
     const at = body()
     toss(at.x + romp.going * FLIGHT + (Math.random() < 0.8 ? 0 : 34 * (Math.random() < 0.5 ? -1 : 1)), at.y)
   })
   $('yard-trick').addEventListener('click', () => {
-    if (!romp.trick()) say(romp.lying ? 'Give them a second.' : 'One at a time.')
+    if (!romp.trick()) say(romp.digging ? 'Dig them out first.' : romp.lying ? 'Give them a second.' : 'One at a time.')
   })
 
   const still = () => {
@@ -213,26 +236,31 @@ export function yard(worn: Required<Outfit>) {
   scene.addEventListener('load', () => calm.matches && still())
 
   let running = false
+  let frame = 0
   let last = 0
   const loop = (now: number) => {
     if (!running) return
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
-    if (!document.querySelector('dialog[open]')) {
+    if (!document.querySelector('dialog[open]') && (now - awake < 8000 || !document.body.classList.contains('frozen'))) {
       step(dt)
       paint()
     }
-    requestAnimationFrame(loop)
+    frame = requestAnimationFrame(loop)
   }
-  new IntersectionObserver(([e]) => {
+  new IntersectionObserver((seen) => {
+    // Scrolled past and back at once, there are two: only the last one is true.
+    const e = seen[seen.length - 1]
     if (e.isIntersecting && !view) {
       view = new Preview(sprite, BOX_W, BOX_H, undefined, true)
+      view.drift(RIM, DOT)
       view.wear(worn)
     }
     const go = e.isIntersecting && !calm.matches
     if (go && !running) {
       last = performance.now()
-      requestAnimationFrame(loop)
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(loop)
     }
     running = go
     if (e.isIntersecting && calm.matches) still()

@@ -1,0 +1,26 @@
+/* Time of day and weather share one line, everywhere they can be picked. */
+[data-snow] svg { display: block; width: 22px; height: 22px; fill: currentColor }
+#menu .sky-row, #arrived .sky-row { gap: 8px; flex-wrap: wrap }
+#menu .sky-row .seg button, #arrived .sky-row .seg button { padding-inline: 9px; font-size: 15px }
+/* The pause menu in two columns. */
+@media (min-width: 700px) and (max-height: 860px) { #menu .hour { display: none } }
+/* The whole row beside the menu. */
+@media (max-width: 1499px) { .tools .hour { display: none } }
+@media (max-width: 520px), (max-height: 520px) {
+  #menu .sky-row, #arrived .sky-row { gap: 5px }
+  .hour { display: none }
+  #menu .sky-row .seg button, #arrived .sky-row .seg button, .tools .seg button { padding-inline: 7px; font-size: 14px }
+}
+@media (max-width: 520px) { #menu .sky-row { gap: 4px } #menu .sky-row .seg { padding: 3px } #menu .sky-row .seg button { padding-inline: 6px } }
+@media (max-width: 360px) { #menu .sky-row .seg button { padding-inline: 4px } }
+/* On a phone or a small tablet: the place, the time and the snow in one row. The place or the time opens its choices there, see pick.ts. */
+.tools > .cross { display: none }
+@media (max-width: 639px), (max-width: 1023px) and (min-height: 521px) {
+  .tools.tools { flex-wrap: nowrap }
+  .tools.tools .seg:first-child:not(.open) button:not([aria-pressed=true]), .tools.tools .seg:nth-child(2):not(.open) button:not([aria-pressed=true]), .tools.tools.open .seg:not(.open) { display: none }
+  .tools.tools .folds:not(.open)::before { opacity: 0 }
+  .tools.tools .folds:not(.open) button { padding-inline: 12px; font-size: 15px; background: none; color: inherit }
+  .tools.tools .folds:not(.open) button::after { content: ''; position: static; transform: none; visibility: visible; display: inline-block; width: 10px; height: 6px; margin-left: 9px; vertical-align: 2px; background: var(--gold); clip-path: polygon(0 0, 100% 0, 100% 33%, 80% 33%, 80% 66%, 60% 66%, 60% 100%, 40% 100%, 40% 66%, 20% 66%, 20% 33%, 0 33%) }
+  .tools.tools.open > #air-note { display: none }
+  .tools.tools.open > .cross { display: grid; position: static; flex: none; background-color: var(--ink); translate: none !important }
+}

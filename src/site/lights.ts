@@ -1,6 +1,7 @@
 import type { TimeId } from '../look/palettes'
 import type { Pose } from '../rider/pose'
 import type { Stage } from '../world/stage'
+import { glide } from './glide'
 import { calm, slope } from './steps'
 
 const box = document.getElementById('hours')!
@@ -11,7 +12,7 @@ const pin = box.querySelector<HTMLElement>('.pin')!
 export function hoursAt() {
   const room = box.offsetHeight - pin.offsetHeight
   const r = box.getBoundingClientRect()
-  const p = room > 0 && !calm.matches ? Math.max(0, Math.min(1, -r.top / room)) : 0
+  const p = room > 0 && !calm.matches ? Math.max(0, Math.min(1, (glide.y - scrollY - r.top) / room)) : 0
   const part = (a: number, b: number) => Math.max(0, Math.min(1, (p - a) / (b - a)))
   const early = part(0.08, 0.42)
   const late = part(0.58, 0.92)
@@ -53,6 +54,19 @@ export function drawHours(stage: Stage, canvas: HTMLCanvasElement, t: number, po
   over.style.clipPath = slope(k)
 }
 
+/** The same between any two lights, over the game's own picture: the old light lies on the sheet and is wiped away while everything keeps moving. */
+export function drawTurn(stage: Stage, canvas: HTMLCanvasElement, sheet: HTMLCanvasElement, { from, to, k }: { from: TimeId; to: TimeId; k: number }, draw: () => void) {
+  if (k > 0 && k < 1) {
+    turns.set(sheet, (turns.get(sheet) ?? 0) + 1)
+    stage.setTime(from)
+    draw()
+    copy(canvas, sheet)
+    sheet.style.visibility = 'visible'
+    sheet.style.clipPath = slope(k)
+  }
+  stage.setTime(k > 0 ? to : from)
+  draw()
+}
 /** Holds the picture as it is, then wipes it away. Used when the landscape changes. */
 export function wipeHours() {
   const { k } = hoursAt()
@@ -76,13 +90,38 @@ export function reveal(held: HTMLCanvasElement) {
   turns.set(held, turn)
   held.style.clipPath = 'none'
   held.style.visibility = 'visible'
-  const from = performance.now()
+  // The first new picture can take a while. Counting starts after it, so the wipe never jumps.
+  let from = 0
+  let frames = 0
   const step = (now: number) => {
     if (turns.get(held) !== turn) return
-    const p = Math.min(1, Math.max(0, now - from) / 700)
+    if (++frames <= 2) from = now
+    const p = Math.min(1, (now - from) / 700)
     held.style.clipPath = slope(1 - (1 - p) ** 3)
     if (p < 1) requestAnimationFrame(step)
     else held.style.visibility = 'hidden'
+  }
+  requestAnimationFrame(step)
+}
+
+/** Snow slides over the live picture and stays, until reveal takes it away. For a cut between two pictures
+    of the same thing: wiping one over the other would show it torn in half. */
+export function cover(sheet: HTMLCanvasElement, snow: string, seconds: number) {
+  const turn = (turns.get(sheet) ?? 0) + 1
+  turns.set(sheet, turn)
+  sheet.width = sheet.height = 1
+  sheet.style.width = sheet.style.height = '100%'
+  const g = sheet.getContext('2d')!
+  g.fillStyle = snow
+  g.fillRect(0, 0, 1, 1)
+  sheet.style.clipPath = slope(0, 18, true)
+  sheet.style.visibility = 'visible'
+  const from = performance.now()
+  const step = (now: number) => {
+    if (turns.get(sheet) !== turn) return
+    const p = Math.min(1, Math.max(0, now - from) / (seconds * 1000))
+    sheet.style.clipPath = slope(p * p * (3 - 2 * p), 18, true)
+    if (p < 1) requestAnimationFrame(step)
   }
   requestAnimationFrame(step)
 }

@@ -82,9 +82,25 @@ const SKYLINES: Record<PlaceId, (f: Facets, rand: Rand) => void> = {
   },
 }
 
+/** The peaks to the far left and right: how high at least and at most, how far off, how wide, and their shape. */
+const FLANKS: Record<PlaceId, [low: number, high: number, far: number, wide: number, form?: Form]> = {
+  alps: [640, 860, 2300, 760],
+  japan: [300, 390, 2100, 800, VOLCANO],
+  norway: [900, 1200, 1900, 600, CLIFF],
+  patagonia: [440, 620, 2500, 640],
+}
+
 /** Far peaks and nearer hills. Both follow the camera. */
 export function buildMountains(place: PlaceId): THREE.BufferGeometry {
   const f = new Facets()
   SKYLINES[place](f, seeded(23))
+  // Further round, where the view only goes when a run lies to the side.
+  const rand = seeded(41)
+  const [low, high, far, wide, form] = FLANKS[place]
+  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
+    const a = side * (1.42 + i * 0.17)
+    peak(f, rand, a, far + rand() * 300, -480, low + rand() * (high - low), wide, RAMP.mountain, form)
+    peak(f, rand, a + 0.08, 1400, -330, 190 + rand() * 90, 440, RAMP.ridge)
+  }
   return f.build()
 }

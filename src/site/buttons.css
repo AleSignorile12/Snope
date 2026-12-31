@@ -2,7 +2,9 @@
    snow run across and the letters hop. Pressing it pushes it down into the ground. */
 button { font: 400 20px/1 var(--display); border: 0; min-height: 48px; padding: 13px 20px; cursor: pointer; touch-action: manipulation; color: inherit; background: none; -webkit-tap-highlight-color: transparent }
 button:disabled { opacity: .5; cursor: default }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+/* Gold with ink inside it, so it shows on snow as well as at night. */
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink) }
+.seg button[aria-pressed='true']:focus-visible { outline-color: var(--ink); outline-offset: -6px }
 #pad:focus { outline: none }
 .row { display: flex; flex-wrap: wrap; gap: 13px }
 
@@ -43,3 +45,16 @@ button:disabled { opacity: .5; cursor: default }
 @media (hover: hover) { .seg button[aria-pressed='false']:hover::after { transform: none } }
 
 .flake { position: fixed; z-index: 60; background: var(--snow); pointer-events: none }
+
+/* The X that every card has in its corner. Big enough for a thumb. */
+.cross { position: absolute; z-index: 3; top: 6px; right: 6px; width: 48px; height: 48px; min-height: 48px; margin: 0 !important; padding: 0; display: grid; place-items: center; color: var(--snow); background: var(--ink) }
+.cross svg { width: 14px; height: 14px; fill: currentColor; transition: scale .15s }
+@media (hover: hover) { .cross:hover { color: var(--gold) } .cross:hover svg { scale: 1.3 } }
+.cross:active svg { scale: .85 }
+/* Whatever starts in that corner makes room for it. */
+dialog > h2, #arrived > h2, #arrived-score { padding-right: 40px }
+@media (min-width: 720px), (max-height: 520px) { .fit-top { padding-right: 38px } #tricks .trick-top { padding-right: 62px } }
+/* Upright, that corner of the wardrobe is over the rider. */
+@media (max-width: 719px) and (min-height: 521px) { #wardrobe #fit-random { top: auto; right: auto; left: 10px; bottom: 10px } }
+/* Sideways, the small cards fit without scrolling. */
+@media (max-height: 520px) { :is(#shop, #over) { width: min(600px, calc(100vw - 32px)); padding: 16px 20px } :is(#shop, #over) h2 { font-size: 20px } :is(#shop, #over) > * + * { margin-top: 12px } }

@@ -1,6 +1,6 @@
 import type { Pose } from '../rider/pose'
 import { layout } from '../world/layout'
-import { RAMP_LENGTH } from '../world/props'
+import { SIZES } from '../world/park'
 import type { Flight } from '../world/stage'
 import { clockAt, demoPose, SPEED } from './demo'
 
@@ -31,7 +31,7 @@ export class Opening {
   private flew = false
 
   constructor() {
-    const edge = Math.max(...layout.ramps.filter((r) => r.main && r.z < -690).map((r) => r.z)) - RAMP_LENGTH
+    const edge = Math.max(...layout.ramps.filter((r) => r.main && r.z < -690).map((r) => r.z)) - SIZES.small.long
     this.clock = clockAt(edge) - JUMP
   }
 
@@ -39,7 +39,7 @@ export class Opening {
     this.t += dt
     const { t } = this
     const now = demoPose(this.clock)
-    const pace = now.air ? 1 - SLOW * now.grab : 1
+    const pace = now.air && t > JUMP - 0.5 ? 1 - SLOW * now.grab : 1
     this.clock += dt * pace
     this.flight = {
       // Closes in by ratio, not by metres: the rider grows at an even pace and is never rushed at.
@@ -49,7 +49,8 @@ export class Opening {
       share: 1 - smooth(JUMP - 1.4, JUMP + 1.3, t),
     }
     const pose = demoPose(this.clock)
-    if (pose.air) this.flew = true
+    // Not the hop off a rail on the way there.
+    if (pose.air && t > JUMP - 0.5) this.flew = true
     else if (this.flew) this.landed = true
     return { ...pose, speed: SPEED * pace }
   }

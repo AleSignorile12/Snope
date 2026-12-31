@@ -1,4 +1,4 @@
-const calm = matchMedia('(prefers-reduced-motion: reduce)')
+import { calm } from '../look/motion'
 /** A message stays at least this long before the next one may take its place. */
 const LEAST = 1500
 

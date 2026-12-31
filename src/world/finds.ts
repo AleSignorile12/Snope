@@ -1,6 +1,6 @@
 import type { PlaceId } from '../look/places'
 import { RAMP } from '../look/palettes'
-import { box, house, shrine } from './buildings'
+import { HOUSES, box, house, shrine } from './buildings'
 import type { Facets } from './facets'
 import { height } from './terrain'
 
@@ -72,7 +72,7 @@ export const FINDS: Record<PlaceId, Entry[]> = {
 }
 
 /** A lump: two uneven rings between a foot and a top. */
-function lump(f: Facets, [x, y, z]: P, r: number, h: number, kind: number, turn = 0) {
+export function lump(f: Facets, [x, y, z]: P, r: number, h: number, kind: number, turn = 0) {
   const n = 7
   const at = (i: number, rr: number, yy: number): P => {
     const a = (i / n) * Math.PI * 2 + turn
@@ -98,7 +98,7 @@ const window = (rock: number, cap: number): Build => (f, x, y, z) => {
   box(f, [x, y + 9.6, z - 0.4], [15, 2.6, 3.4], rock)
   box(f, [x - 0.6, y + 11.2, z - 0.4], [13, 0.7, 3], cap)
 }
-const { bark, cap, wood, flagRed, flagBlue, window: glow, ice, mountain, light } = RAMP
+const { bark, cap, wood, flagRed, flagBlue, lamp: glow, ice, mountain, light } = RAMP
 
 const BUILD: Record<FindKind, Build> = {
   cross(f, x, y, z) {
@@ -177,8 +177,10 @@ const BUILD: Record<FindKind, Build> = {
   station(f, x, _, z, place) {
     house(f, place, x, z, 12)
     const y = height(x, z)
-    box(f, [x, y + 1.3, z + 5.6], [3.4, 3, 0.5], bark)
-    box(f, [x, y + 1.3, z + 5.9], [2.6, 2.4, 0.2], glow)
+    // How deep the house is differs from place to place: the way in goes on its wall.
+    const wall = z + 6 * HOUSES[place].depth
+    box(f, [x, y + 1.3, wall], [3.4, 3, 0.7], bark)
+    box(f, [x, y + 1.3, wall + 0.3], [2.6, 2.4, 0.2], glow)
   },
   gates(f, x, _, z) {
     for (let i = 0; i < 9; i++) shrine(f, z + 18 - i * 4.5, x, 3.4)

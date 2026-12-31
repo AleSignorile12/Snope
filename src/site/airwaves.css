@@ -1,0 +1,45 @@
+/* The radio on the page: a cabin with a cabinet full of records, in a picture that runs off the edge. The player is beside it. */
+.airs { background: var(--dusk); color: var(--snow); display: grid; grid-template-columns: minmax(0, 1fr) }
+.airs-show { position: relative; overflow: hidden; height: max(52svh, 390px); background: #8a5344 }
+#cabin-view { display: block; image-rendering: pixelated }
+/* The buttons lie exactly over what is drawn, see airwaves.ts. */
+#records button, #deck { position: absolute; min-height: 0; padding: 0 }
+#records button:focus-visible, #deck:focus-visible { outline-offset: 0 }
+#cabin-says { position: absolute; left: 0; bottom: 0; max-width: 100%; padding: 8px 14px 9px max(5vw, 16px); background: var(--ink); color: var(--snow); font-size: 16px; line-height: 1.3; pointer-events: none } #cabin-says strong { font-weight: 600; color: var(--gold) }
+.airs-text { padding: 30px max(5vw, 16px) 50px }
+.airs-text .lead { margin-bottom: 20px }
+#air-set { background: var(--ink); padding: 16px 18px 18px; margin: 20px 0; max-width: 560px }
+#air-set > * + * { margin-top: 16px }
+.state { display: grid }
+@media (min-width: 900px) {
+  .airs { grid-template-columns: 1.618fr 1fr; min-height: 100svh }
+  .airs-show { height: auto }
+  .airs-text { align-self: center; padding: 84px max(5vw, 16px) 24px 40px }
+  .airs-text h2 { font-size: 40px; margin-bottom: 16px }
+}
+@media (min-width: 900px) and (max-height: 860px) { .airs-text h2 { font-size: 30px; margin-bottom: 10px } .airs-text .lead { font-size: 18px; margin-bottom: 14px } #air-set { margin: 14px 0 } }
+@media (max-height: 520px) and (max-width: 899px) { .airs { grid-template-columns: 1fr 1fr } .airs-show { height: 100svh; position: sticky; top: 0 } .airs-text { padding: 70px 16px 30px } #air-set { padding: 12px } }
+/* The music, beside the snowflake. On a phone it only stays down the page once it has played. */
+#air-note { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px; background: var(--ink); color: var(--snow) }
+#air-note svg { width: 22px; height: 22px; fill: currentColor; display: block } #air-note[data-on='true'] > svg { fill: var(--gold) }
+#air-note:focus-visible { outline-offset: -3px }
+@media (hover: hover) { #air-note:hover { color: var(--gold) } }
+/* On an upright phone the bar is one line as wide as the sign below it, with the music always at its right end. Down the page there is only room for the note: gold while it plays. */
+@media (max-width: 639px) and (min-height: 521px) {
+  .bar.bar { left: 16px; right: 16px; flex-wrap: nowrap; gap: 0 }
+  .bar .tools { flex: 1 } .bar #air-note { margin-left: auto }
+  .away .bar .top { flex: 1; justify-content: space-between; padding-inline: 4px } .away .bar .top a:not([href='#next']) { display: grid; align-items: center; min-height: 52px; padding-block: 0 }
+  .away .bar .tools { flex: none } .away #air-note { min-height: 52px; padding-inline: 11px; border-left: 2px solid var(--dusk) } .away #air-note .state { display: none }
+}
+@media (max-width: 419px) and (min-height: 521px) { .away .bar .top a { padding-inline: 6px } .away .bar .top a::after { left: 6px; right: 6px } }
+@media (max-width: 359px) and (min-height: 521px) { .away .bar .top.top { padding-inline: 2px } .away .bar .top.top a { padding-inline: 3px; font-size: 14px } .away #air-note { padding-inline: 8px } }
+/* What plays: the record beside its cover, then the buttons with how far it is. */
+#air-set .on-air { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 16px }
+#air-set .sleeve { width: 140px; height: 96px; image-rendering: pixelated }
+#air-set .what strong { font-size: 20px }
+#air-set .on-air > .keys-row { grid-column: 1 }
+#air-set .far { display: grid; grid-template-columns: 1fr auto; gap: 7px 10px; align-content: center; font: 600 15px/1 var(--text); font-variant-numeric: tabular-nums }
+#air-set .far i { grid-column: 1 / -1; height: 8px; background: linear-gradient(var(--gold) 0 0) 0 / calc(var(--far, 0) * 100%) 100% no-repeat #ffffff2b }
+/* Six links don't fit on a phone: what is still being made can wait at the end of the page. */
+@media (max-width: 520px) { .cold { display: none } .top a[href='#next'] { display: none } }
+@media (max-width: 340px) { .airs-text .quiet { padding-inline: 14px } .top.top a { padding-inline: 5px } }

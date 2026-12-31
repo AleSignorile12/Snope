@@ -8,7 +8,7 @@ import type { Ride } from '../rider/board'
 import { fallOf } from '../rider/settle'
 import { height } from './terrain'
 
-function points(count: number, ramp: number) {
+export function points(count: number, ramp: number) {
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3))
   g.setAttribute('size', new THREE.BufferAttribute(new Float32Array(count).fill(1), 1))
@@ -43,11 +43,14 @@ export class Spray {
     // Drawn last and behind the rider: a flake in front would punch a hole in them.
     ;(this.points.material as THREE.Material).depthWrite = false
     this.points.renderOrder = 10
+    // White flakes on white snow are nowhere to be seen, so many are in the shade.
+    const { bright } = this.points.geometry.attributes as Record<string, THREE.BufferAttribute>
+    for (let i = 0; i < this.n; i++) if (i % 5 < 3) bright.setX(i, -1)
   }
 
   update(t: number, pose: Pose, ride: Ride) {
     if (pose.tumble) return this.burst(pose, ride)
-    this.points.visible = !pose.air && pose.speed > 3 && !pose.fall
+    this.points.visible = !pose.air && !pose.rail && pose.speed > 3 && !pose.fall
     if (!this.points.visible) return
     const { position, size } = this.points.geometry.attributes as Record<string, THREE.BufferAttribute>
     const life = 0.75
@@ -62,27 +65,34 @@ export class Spray {
       const trail = pose.trailX(behind)
       const z = pose.z + behind
       const x = (Math.abs(trail) < 9e5 ? trail : pose.x) - side * (0.2 + age * (1 + rand() * 4) * push) + (rand() - 0.5) * 0.5
-      const y = height(x, z) + 0.05 + age * (0.8 + rand() * 3.4 * push) - 4.9 * age * age * 0.75
+      const y = height(x, z) + 0.05 + age * (1.1 + rand() * 3.4 * push) - 4.9 * age * age * 0.75
       position.setXYZ(i, x, y, z - behind * 0.35)
       size.setX(i, rand() < 0.45 ? 2 : 1)
     }
     position.needsUpdate = size.needsUpdate = true
   }
   /** A cloud of snow at every bump of a fall. It stays where it was thrown up. */
+  /** How far into the tumble they touched down, when it began in the air. */
+  private struck = 0
   private burst(pose: Pose, ride: Ride) {
+    const { tumble = 0 } = pose
+    if (tumble < this.struck) this.struck = 0
+    if (pose.air && pose.y - height(pose.x, pose.z) > 0.3) this.struck = tumble
     const { position, size } = this.points.geometry.attributes as Record<string, THREE.BufferAttribute>
     this.points.visible = true
     const { hits } = fallOf(pose, ride)
     for (let i = 0; i < this.n; i++) {
       const hit = i % hits.length
-      const age = ((pose.tumble ?? 0) - hits[hit]) * TUMBLE
+      // Digging out throws up snow again, with every scoop.
+      const dug = pose.dug ?? 9
+      const age = dug < 0.8 ? dug : (tumble - Math.max(this.struck, hits[hit])) * TUMBLE
       const rand = seeded(i * 7919 + 31)
       const around = rand() * Math.PI * 2
       const out = age * (0.8 + rand() * 2.6)
       const x = pose.x + Math.sin(pose.heading) * age * pose.speed + Math.cos(around) * out
       const z = pose.z + Math.cos(pose.heading) * age * pose.speed * 0.8 + Math.sin(around) * out * 0.6
       const y = height(x, z) + 0.1 + age * (1.6 + rand() * 3.4) - 5.5 * age * age
-      position.setXYZ(i, x, age < 0 ? -999 : y, z)
+      position.setXYZ(i, x, age <= 0 ? -999 : y, z)
       size.setX(i, rand() < 0.35 ? 3 : 2)
     }
     position.needsUpdate = size.needsUpdate = true

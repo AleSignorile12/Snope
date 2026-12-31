@@ -13,7 +13,8 @@ export function setLabel(button: HTMLElement, text = button.textContent!.trim())
 export function slideMarkers() {
   const place = (seg: HTMLElement) => {
     const on = seg.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (!on || !on.offsetWidth) return
+    if (!on) return seg.style.setProperty('--w', '0px')
+    if (!on.offsetWidth) return
     seg.style.setProperty('--x', `${on.offsetLeft}px`)
     seg.style.setProperty('--w', `${on.offsetWidth}px`)
   }

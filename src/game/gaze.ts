@@ -40,6 +40,12 @@ export class Gaze {
     this.aim(this.look.x, this.look.y)
   }
 
+  /** A new picture: straight ahead again, at once. */
+  centre() {
+    this.look.x = this.look.y = 0
+    this.aim(0, 0)
+  }
+
   private aim(x: number, y: number) {
     this.to = { x: clamp(x), y: clamp(y) }
     this.quiet = 0

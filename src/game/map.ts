@@ -1,7 +1,7 @@
 import { paletteFor, type PlaceId } from '../look/places'
 import type { TimeId } from '../look/palettes'
 import { layout } from '../world/layout'
-import { EDGE, height, LENGTH, mountain, onLake, pathX, sideX } from '../world/terrain'
+import { EDGE, height, mountain, onLake, pathX, sideX } from '../world/terrain'
 
 /** Metres to one map pixel. */
 const M = 10
@@ -13,7 +13,7 @@ function land(place: PlaceId, time: TimeId) {
   const known = LAND.get(key)
   if (known) return known
   const c = document.createElement('canvas')
-  c.width = LENGTH / M
+  c.width = mountain.length / M
   c.height = (EDGE * 2) / M
   const g = c.getContext('2d')!
   const s = paletteFor(place, time).surfaces
@@ -29,7 +29,7 @@ function land(place: PlaceId, time: TimeId) {
       g.fillRect(px, py, 1, 1)
     }
   layout.trees.forEach((list) => list.forEach((m, i) => i % 2 || dot(m.elements[12], m.elements[14], s.foliage[1])))
-  for (let z = 0; z > -LENGTH + 100; z -= M / 2) {
+  for (let z = 0; z > -mountain.length + 100; z -= M / 2) {
     dot(pathX(z), z, s.cap[1], 3)
     for (const run of mountain.runs) {
       const x = sideX(run, z)
@@ -58,5 +58,5 @@ export function drawMap(canvas: HTMLCanvasElement, place: PlaceId, time: TimeId,
   }
   for (const f of layout.finds) mark(f.x, f.z, 1, found.includes(f.name) ? '#f0b23c' : '#fff4df')
   // Off the map, the mark waits at the edge nearest to you.
-  mark(Math.max(-EDGE + 30, Math.min(EDGE - 30, you.x)), Math.max(-LENGTH + 30, Math.min(-20, you.z)), 2, '#e0483e')
+  mark(Math.max(-EDGE + 30, Math.min(EDGE - 30, you.x)), Math.max(-mountain.length + 30, Math.min(-20, you.z)), 2, '#e0483e')
 }

@@ -13,6 +13,9 @@ export interface Shape {
   round: number
   /** How much wider the nose is than the tail, 0 to 1. */
   taper?: number
+  /** How deep the tail is cut, 0 to 1, and how wide it stays there. */
+  notch?: number
+  square?: number
 }
 
 /** One layer between two heights. A ring keeps only the rim, for the steel edges. */
@@ -26,9 +29,10 @@ export function plank(s: Shape, { from, to, ring = false, inset = 1 }: Layer): T
   const at = ([i, side, top]: Q): [number, number, number] => {
     const u = (i / N) * 2 - 1
     const end = Math.max(0, Math.abs(u) - s.bend) / (1 - s.bend)
-    const half = (s.waist + s.flare * u * u) * (1 + u * (s.taper ?? 0)) * Math.sqrt(Math.max(0.05, 1 - end ** 2.6)) * inset
+    const half = (s.waist + s.flare * u * u) * (1 + u * (s.taper ?? 0)) * Math.sqrt(Math.max(u > 0 && s.square ? s.square ** 2 : 0.05, 1 - end ** 2.6)) * inset
     // An inset layer is shorter, so it takes its curve from where it really is.
-    const x = u * (inset + 1) / 2
+    const long = u * (inset + 1) / 2
+    const x = s.notch && !side ? Math.min(long, 1 - s.notch) : long
     const curl = Math.max(0, Math.abs(x) - s.bend) / (1 - s.bend)
     const rise = u > 0 ? s.noseRise : s.tailRise
     return [x * s.half, curl ** 1.8 * rise + (top ? to : from), side * half]
@@ -40,8 +44,9 @@ export function plank(s: Shape, { from, to, ring = false, inset = 1 }: Layer): T
       // The top sheet's art is the upper half of the texture, the base's the lower.
       uv.push(0.5 + (i / N - 0.5) * 0.98, ((side + 1) / 2) * 0.46 + (top ? 0.02 : 0.52))
     })
-  const strips = ring ? [[1, 0.8], [-0.8, -1]] : [[1, -1]]
+  const strips = ring ? [[1, 0.8], [-0.8, -1]] : s.notch ? [[1, 0], [0, -1]] : [[1, -1]]
   for (let i = 0; i < N; i++) {
+    // The middle of a cut tail stops earlier.
     for (const [a, b] of strips) {
       quad([i, a, true], [i + 1, a, true], [i + 1, b, true], [i, b, true])
       quad([i, b, false], [i + 1, b, false], [i + 1, a, false], [i, a, false])

@@ -4,12 +4,13 @@ import { PLACES, type PlaceId } from '../look/places'
 import { Stage } from '../world/stage'
 import { saveSheet } from './lookSheet'
 
-/** /lab?sheet=places: every landscape in every light, in one picture. */
+/** /lab?sheet=places: every landscape in every light, in one picture. &snow=1: while it snows. */
 export function placeSheet(app: HTMLElement, params: URLSearchParams) {
   const [w, h] = [480, 270]
   const source = document.createElement('canvas')
   const stage = new Stage(source, Number(params.get('seed') ?? 1))
   stage.setSize(w, h, 2)
+  stage.snowing = params.has('snow')
   const all = document.createElement('canvas')
   const places = Object.keys(PLACES) as PlaceId[]
   const times = Object.keys(PALETTES) as TimeId[]
@@ -37,5 +38,5 @@ export function placeSheet(app: HTMLElement, params: URLSearchParams) {
   const note = document.createElement('pre')
   note.textContent = cost.join('\n')
   app.append(all, note)
-  if (import.meta.env.DEV) void saveSheet(all, 'places')
+  if (import.meta.env.DEV) void saveSheet(all, params.has('snow') ? 'places-snow' : 'places')
 }

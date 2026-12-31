@@ -1,3 +1,4 @@
+import { Easel } from '../look/easel'
 import * as THREE from 'three'
 import type { BoardId, Ride } from '../rider/board'
 import { GearModel, PARTS } from './gearModel'
@@ -16,8 +17,7 @@ const smooth = (k: number) => k * k * (3 - 2 * k)
 
 /** The board or skis beside the text: follows the scroll, tilts to the pointer, turns over, comes apart. */
 export function gearView(canvas: HTMLCanvasElement, labels: HTMLElement[], design: BoardId, ride: Ride) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false })
-  renderer.outputColorSpace = THREE.LinearSRGBColorSpace
+  const easel = new Easel(canvas, { alpha: true, antialias: false })
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 30)
   const model = new GearModel(design)
@@ -49,7 +49,8 @@ export function gearView(canvas: HTMLCanvasElement, labels: HTMLElement[], desig
     // On a phone it steps back while apart, to leave room for the names.
     camera.position.z = depth * (camera.aspect < 1.25 ? 1 + open * 0.24 : 1)
     model.spread(open)
-    renderer.render(scene, camera)
+    easel.renderer.render(scene, camera)
+    easel.show()
 
     canvas.parentElement!.style.setProperty('--open', String(Math.max(0, (open - 0.6) / 0.4)))
     if (open > 0.4)
@@ -88,8 +89,7 @@ export function gearView(canvas: HTMLCanvasElement, labels: HTMLElement[], desig
   const resize = () => {
     const w = Math.max(1, Math.round(canvas.clientWidth / PIXEL))
     const h = Math.max(1, Math.round(canvas.clientHeight / PIXEL))
-    renderer.setPixelRatio(1)
-    renderer.setSize(w, h, false)
+    easel.size(w, h)
     model.res.value.set(w, h)
     camera.aspect = w / h
     // Far enough back that the whole length fits, whatever the shape of the box.

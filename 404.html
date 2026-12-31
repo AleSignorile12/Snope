@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Off the map, Snope</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c1533">
+<link rel="icon" type="image/svg+xml" href="./brand/icon-day.svg">
+<!-- The light outside your window, before anything is drawn. ?time=day, golden or night to choose. -->
+<script>{ const h = new Date().getHours(), t = new URLSearchParams(location.search).get('time'); document.documentElement.dataset.light = ['dawn', 'day', 'golden', 'dusk', 'night'].includes(t) ? t : h < 6 || h > 19 ? 'night' : h < 9 ? 'dawn' : h < 16 ? 'day' : h < 18 ? 'golden' : 'dusk' }</script>
+<script>{ let m; try { m = localStorage.getItem('snope-motion') } catch {} if (m === 'off' && matchMedia('(pointer: coarse)').matches) m = null; document.documentElement.classList.toggle('calm', m ? m === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches) }</script>
+<link rel="stylesheet" href="/src/site/off.css">
+</head>
+<body>
+<canvas id="park" role="img" aria-label="The number 404 built out of wood in the snow. Your rider jumps off the fours and loops round the inside of the zero"></canvas>
+<header id="top"><a tabindex="0" href="/"><img src="./brand/wordmark-snow.svg" width="116" height="38" alt="Snope, front page"></a>
+<div><h1>You’ve ridden off the map</h1><p>There’s no page here, so someone built a park out of the number. Every push is one more time round the zero.</p></div></header>
+<main id="foot"><p id="says" role="status"></p><div class="row"><a tabindex="0" class="go" href="/"><span class="t">Back to the mountain</span></a><button tabindex="0" class="quiet" id="push"><span class="t">Push</span></button></div></main>
+<script type="module" src="/src/site/off.ts"></script>
+</body>
+</html>

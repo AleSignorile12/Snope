@@ -1,5 +1,10 @@
-import { BOARDS, type BoardId, type Ride } from '../rider/board'
+import { artOf, boardOf, BOARDS, type BoardId, type Graphic, type Ride } from '../rider/board'
+import { priceOf, shelved } from '../game/prices'
+import { purse } from '../game/purse'
+import { setLabel } from './buttons'
+import { glide } from './glide'
 import { gearView } from './gearView'
+import { saved } from './wardrobe'
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const all = <T extends HTMLElement = HTMLElement>(q: string) => [...document.querySelectorAll<T>(q)]
@@ -11,9 +16,9 @@ const store = {
 /** Board or skis, and which design. What you pick on the page is what you ride. */
 /** Hands back a way to choose the design from elsewhere. */
 export function gear(wear: (outfit: { board: BoardId; ride: Ride }) => void) {
-  const ids = Object.keys(BOARDS) as BoardId[]
-  let board: BoardId = ids.find((b) => b === store.get('snope-board')) ?? 'gates'
-  let ride: Ride = store.get('snope-ride') === 'skis' ? 'skis' : 'board'
+  const ids = Object.keys(BOARDS) as Graphic[]
+  let board: BoardId = boardOf(store.get('snope-board'))
+  let { ride } = saved()
   wear({ board, ride })
   const view = gearView($<HTMLCanvasElement>('gear'), all('.tags span'), board, ride)
 
@@ -23,12 +28,12 @@ export function gear(wear: (outfit: { board: BoardId; ride: Ride }) => void) {
   const follow = () => {
     const r = box.getBoundingClientRect()
     if (r.top > innerHeight || r.bottom < 0) return
-    const u = -r.top / innerHeight
+    const u = (glide.y - scrollY - r.top) / innerHeight
     const part = (v: number) => Math.max(0, Math.min(1, v))
     view.scroll(u < 0 ? part(1 + u * 1.1) : 1 + part((u - 0.25) / 0.75) + part((u - 1.45) / 0.65))
     steps.forEach((s, i) => s.classList.toggle('on', i === (u < 1.75 ? 0 : 1)))
   }
-  addEventListener('scroll', follow, { passive: true })
+  glide.on(follow)
   addEventListener('resize', follow)
   follow()
 
@@ -47,15 +52,40 @@ export function gear(wear: (outfit: { board: BoardId; ride: Ride }) => void) {
   $('turn').addEventListener('click', view.turn)
   const picks = $('picks')
   // The rest hang in the wardrobe.
-  const few = ids.slice(0, 6)
-  picks.innerHTML = few.map((id) => `<button role="radio" data-board="${id}"><strong>${BOARDS[id].name}</strong><span>${BOARDS[id].note}</span></button>`).join('')
-  const mark = () => all('[data-board]').forEach((b) => {
-    const on = b.dataset.board === board
-    b.setAttribute('aria-checked', String(on))
-    b.tabIndex = on || (!few.includes(board) && b.dataset.board === few[0]) ? 0 : -1
-  })
+  const few = (shelved(ids, 'art', purse.has) as Graphic[]).slice(0, 6)
+  picks.innerHTML = few.map((id) => `<button role="radio" data-board="${id}"><strong>${BOARDS[id].name}</strong><em class="purse"></em><span>${BOARDS[id].note}</span></button>`).join('')
+  /** A design that is only being looked at. */
+  let trying: BoardId | null = null
+  const buy = $<HTMLButtonElement>('gear-buy')
+  const mark = () => {
+    const now = artOf(trying ?? board)
+    buy.hidden = !trying
+    $('turn').hidden = !!trying
+    if (trying) {
+      const cost = priceOf(`art:${trying}`)
+      buy.disabled = purse.coins < cost
+      setLabel(buy, purse.coins < cost ? `${cost - purse.coins} coins to go` : `Buy for ${cost}`)
+    }
+    all('[data-board]').forEach((b) => {
+      const on = b.dataset.board === now
+      const price = b.querySelector<HTMLElement>('em')!
+      price.hidden = purse.has(`art:${b.dataset.board}`)
+      price.innerHTML = `${priceOf(`art:${b.dataset.board}`)}<span class="sr"> coins. </span>`
+      b.setAttribute('aria-checked', String(on))
+      b.tabIndex = on || (!few.includes(now) && b.dataset.board === few[0]) ? 0 : -1
+    })
+  }
   const choose = (id: BoardId) => {
-    if (id === board) return
+    // Already painted: that is the plain one you have.
+    if (id === 'plain' && artOf(board) === 'plain') id = board
+    if (!purse.has(`art:${artOf(id)}`)) {
+      trying = id
+      mark()
+      view.design(id)
+      return
+    }
+    if (id === board && !trying) return
+    trying = null
     board = id
     mark()
     view.design(id)
@@ -70,9 +100,12 @@ export function gear(wear: (outfit: { board: BoardId; ride: Ride }) => void) {
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
     if (!step) return
     e.preventDefault()
-    choose(few[(Math.max(0, few.indexOf(board)) + step + few.length) % few.length])
+    choose(few[(Math.max(0, few.indexOf(artOf(trying ?? board))) + step + few.length) % few.length])
     picks.querySelector<HTMLElement>('[tabindex="0"]')!.focus()
   })
-  mark()
+  buy.addEventListener('click', () => {
+    if (trying && purse.buy([`art:${trying}`])) choose(trying)
+  })
+  purse.watch(mark)
   return choose
 }

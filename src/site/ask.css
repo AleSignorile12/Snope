@@ -1,0 +1,15 @@
+/* The mascot's question: under the pause button, clear of the rider and of both thumbs. The ride goes on. */
+#ask { position: absolute; z-index: 1; right: max(16px, env(safe-area-inset-right)); top: calc(max(16px, env(safe-area-inset-top)) + 66px); width: max-content; max-width: min(480px, calc(100% - 32px)); padding: 16px 20px 18px; background: var(--ink); color: var(--snow); pointer-events: auto; display: grid; gap: 8px }
+#ask[hidden] { display: none }
+#ask h2 { font-size: 20px; line-height: 1.25; margin: 0; padding-right: 40px }
+#ask p { font-size: 17px; line-height: 1.35 }
+#ask .row { gap: 10px; margin-top: 4px }
+#ask :is(.go, .quiet) { min-height: 48px; padding: 9px 18px 15px }
+#ask i { font: 400 16px/1 var(--display); padding: 3px 6px 5px; border: 2px solid }
+#ask i::before { content: attr(data-k) }
+@media (pointer: coarse) { #ask i { display: none } #ask :is(.go, .quiet) { flex: 1 1 auto; justify-content: center; white-space: nowrap } }
+@media (max-height: 520px) { #ask { top: calc(max(16px, env(safe-area-inset-top)) + 54px); padding: 10px 14px 12px; max-width: 270px } #ask:has([data-swap]) { max-width: 390px } #ask:has([data-swap]) i { display: none } #ask .row :is(.go, .quiet) { padding-inline: 12px } #ask h2 { font-size: 17px } #ask p { display: none } }
+/* What the game says makes room: to the left of the card, or under it on upright phones. */
+@media (min-width: 720px) and (max-width: 1099px), (max-height: 520px) { .hud:has(#ask:not([hidden])) #toast { left: max(16px, env(safe-area-inset-left)); transform: none; max-width: min(400px, 100vw - 480px - 48px) } }
+@media (max-height: 520px) { .hud:has(#ask:not([hidden])) #toast { max-width: min(400px, 100vw - 270px - 64px) } }
+@media (max-width: 719px) and (min-height: 521px) { #ask { left: 16px; right: 16px; top: calc(max(16px, env(safe-area-inset-top)) + 78px); width: auto; max-width: none; padding: 14px 16px 16px } #ask .row { gap: 8px } #ask .row :is(.go, .quiet) { padding-inline: 8px } #ask h2 { font-size: 17px } .hud:has(#ask:not([hidden])) #toast { top: calc(max(16px, env(safe-area-inset-top)) + 252px) } }

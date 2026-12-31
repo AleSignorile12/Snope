@@ -1,51 +1,29 @@
 import { ball, box, padded, tube, type Piece, type Weave } from '../cloth'
-import { brow, shell } from './forms'
+import { shell } from './forms'
 import type { At } from './head'
+import { beanie, HELMETS } from './helmets'
 
 /** The pattern a hat comes in before you choose another. */
-export const HATS: Record<string, Weave> = { nightcap: 'stripes', propeller: 'halves' }
+export const HATS: Record<string, Weave> = { nightcap: 'stripes', propeller: 'halves', disco: 'checks' }
 
-/** A riding helmet: shell, rim, padding, vents and a strap under the chin. */
-function helmet(p: Piece, r: number, at: At, vents = true) {
-  const top = () => 1
-  p.add(shell(r * 1.02, top, (a) => brow(a) - 0.05, 5), 'dark')
-    .add(shell(r * 1.09, top, brow), 'head')
-    .add(shell(r * 1.12, (a) => brow(a) + 0.13, (a) => brow(a) - 0.02, 1), 'head2')
-  for (const s of [-1, 1]) {
-    p.add(ball, 'dark', at(s * 0.95, -0.46, 0.02), at(0.2, 0.34, 0.34))
-      .add(box, 'dark', at(s * 0.66, -0.82, -0.32), at(0.1, 0.62, 0.14), [0.4, 0, s * -0.55])
-      .add(box, 'dark', at(s * 1.05, 0.0, 0.3), at(0.1, 0.12, 0.12)).add(box, 'dark', at(s * 0.98, 0.0, 0.52), at(0.1, 0.12, 0.12))
-  }
-  // Air slots over the top, front and back, lying on the shell.
-  if (vents) for (const [tilt, long] of [[0.85, 0.44], [0.2, 0.5], [-0.5, 0.36]]) for (const x of [-0.42, 0, 0.42]) {
-    const out = Math.sqrt(1.1 ** 2 - x * x)
-    p.add(box, 'dark', at(x, Math.cos(tilt) * out, Math.sin(tilt) * out), at(0.17, 0.05, long), [tilt, 0, -x])
-  }
-}
-/** A knitted hat with a turned-up edge. */
-const beanie = (p: Piece, r: number) => p.add(padded([[r * 0.2, r * 1.04], [r * 0.62, r * 0.98], [r * 0.98, r * 0.72], [r * 1.16, r * 0.3]]), 'head').add(tube(r * 1.08, r * 1.1, r * 0.36, 14), 'head2', [0, r * 0.28, 0])
-
-/** Hats and helmets. at() counts in heads, from the middle of the head; the face is at minus z. */
+/** Hats, and helmets from their own file. at() counts in heads, from the middle of the head; the face is at minus z. */
 export function hat(p: Piece, r: number, item: string, at: At) {
-  if (item === 'helmet') helmet(p, r, at)
-  if (item === 'racer') {
-    // Closed in front, with a chin.
-    helmet(p, r, at, false)
-    p.add(shell(r * 1.2, (a) => -0.42 - 0.3 * (1 - Math.max(0, Math.cos(a))), () => -0.86, 2), 'head').add(box, 'head2', at(0, 1.06, 0.1), at(0.4, 0.1, 1.5))
-  }
-  if (item === 'mohawk') {
-    helmet(p, r, at, false)
-    for (let i = 0; i < 6; i++) { const a = -0.9 + i * 0.5; p.add(tube(0, r * 0.36, r * 0.86, 5), 'head2', at(0, Math.cos(a) * 1.32, Math.sin(a) * 1.32), [0.7, 1, 1], [a, 0, 0]) }
-  }
-  if (item === 'shark') {
-    helmet(p, r, at, false)
-    p.add(tube(0, r * 0.95, r * 1.3, 3), 'head', at(0, 1.42, 0.3), [0.3, 1, 1], [0.5, 0, 0]).add(tube(0, r * 0.4, r * 0.7, 3), 'head', at(0, 0.0, 1.34), [0.3, 1, 1], [1.9, 0, 0])
-    for (const x of [-0.6, -0.3, 0, 0.3, 0.6]) p.add(tube(r * 0.15, 0, r * 0.26, 4), 'white', at(x, 0.24, -1.06 + x * x * 0.4))
-  }
+  HELMETS[item]?.(p, r, at)
+  if (item === 'beanie') beanie(p, r)
   if (item === 'bobble') beanie(p, r).add(ball, 'head2', at(0, 1.36, 0), at(0.42, 0.4, 0.42))
   if (item === 'bear') {
     beanie(p, r)
     for (const s of [-1, 1]) p.add(ball, 'head', at(s * 0.76, 1, 0.08), at(0.42, 0.42, 0.24)).add(ball, 'head2', at(s * 0.76, 0.98, -0.1), at(0.25, 0.25, 0.14)).add(ball, 'head2', at(s * 0.76, 0.98, 0.26), at(0.25, 0.25, 0.1))
+  }
+  if (item === 'dino') {
+    // The top half of its head: a snout over your brow, teeth along the edge, and spikes down to your neck.
+    p.add(padded([[r * 0.12, r * 1.08], [r * 0.7, r * 1.04], [r * 1.12, r * 0.72]]), 'head').add(ball, 'head', at(0, -0.12, 0.74), at(0.9, 0.62, 0.44)).add(ball, 'head', at(0, 0.8, -0.96), at(0.78, 0.38, 0.72), [0.1, 0, 0], 2)
+    for (const s of [-1, 1]) {
+      p.add(ball, 'dark', at(s * 0.26, 1.02, -1.52), at(0.1, 0.1, 0.1))
+      p.add(ball, 'head', at(s * 0.6, 1.0, -0.56), at(0.32, 0.34, 0.34), [0, 0, 0], 3).add(ball, 'white', at(s * 0.76, 1.05, -0.7), at(0.22, 0.24, 0.22)).add(ball, 'dark', at(s * 0.85, 1.05, -0.84), at(0.09, 0.18, 0.12))
+      for (const [x, z] of [[0.16, -1.6], [0.46, -1.42], [0.66, -1.1], [0.72, -0.76]]) p.add(tube(r * 0.13, 0, r * 0.3, 4), 'white', at(s * x, 0.46, z))
+    }
+    for (let i = 0; i < 5; i++) { const a = -0.1 + i * 0.52; p.add(tube(0, r * 0.52, r * (0.95 - Math.abs(i - 1.5) * 0.1), 4), 'head2', at(0, Math.cos(a) * 1.4, Math.sin(a) * 1.34), [0.72, 1, 1], [a, 0, 0]) }
   }
   if (item === 'frog') {
     beanie(p, r)

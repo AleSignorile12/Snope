@@ -14,10 +14,10 @@ export class Gear {
   /** Longer or shorter than the plain one: grabs reach for where the ends really are. */
   reach: Record<Ride, number> = { board: 1, skis: 1 }
   private paint = paint('#ffffff', boardTexture('gates'))
-  private deck: THREE.Mesh
-  private blades: THREE.Mesh[]
-  private boots: THREE.Mesh
-  private bindings: THREE.Mesh[]
+  readonly deck: THREE.Mesh
+  readonly blades: THREE.Mesh[]
+  readonly boots: THREE.Mesh
+  readonly bindings: THREE.Mesh[]
   private shapes: Partial<Shapes> = {}
 
   constructor(cloth: THREE.Material) {
@@ -76,6 +76,14 @@ export class Gear {
       const long = ride === 'skis' ? 1.4 : 1
       return { x: e[12] + e[4] * up, y: e[13] + e[5] * up, z: e[14] + e[6] * up, dx: e[a] / flat, dz: e[a + 2] / flat, half: s.half * 0.86 * long * flat, wide: (s.waist + s.flare * 0.5) * (ride === 'skis' ? 0.8 : 1) }
     })
+  }
+
+  /** The part of the sole that lies on the snow, before the ends turn up: half its length and width, its height, and where its middle is. */
+  sole(ride: Ride) {
+    const s = shapeOf(ride, this.shapes[ride] as never)
+    const skis = ride === 'skis'
+    const flat = Math.max(0.45, s.bend) * s.half
+    return { long: flat * (skis ? 1.4 : 1), wide: (s.waist + s.flare * 0.4) * (skis ? 0.8 : 1), sole: skis ? 0.042 : 0.058, mid: skis ? 0.06 : 0 }
   }
 
   show(ride: Ride) {

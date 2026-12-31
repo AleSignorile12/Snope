@@ -6,8 +6,11 @@ const REACH = 22
 const HUG = 9
 /** Body, lower rim and craters of the sun or moon, for each light. The moon is as round and full as the sun. */
 const SKY = {
+  dawn: [[255, 236, 190], [240, 176, 160], [255, 214, 196]],
   day: [[255, 224, 138], [240, 178, 60], [255, 224, 138]],
   golden: [[255, 158, 74], [224, 98, 48], [255, 158, 74]],
+  // The moon, on its way up.
+  dusk: [[255, 226, 222], [206, 150, 190], [236, 196, 206]],
   night: [[255, 246, 216], [196, 194, 226], [222, 214, 216]],
 }
 /** Craters, as shares of the radius: x, y, size. */
@@ -74,7 +77,7 @@ export function cursor(canvas: HTMLCanvasElement, idle: () => boolean) {
     const scope = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document
     let best: HTMLElement | null = null
     let near = REACH
-    for (const el of scope.querySelectorAll<HTMLElement>('button, .top a, footer a')) {
+    for (const el of scope.querySelectorAll<HTMLElement>('button:not(.airs-show button), .top a, footer a')) {
       const p = place(el)
       if (!p.w || el.closest('[inert]')) continue
       const d = hypot(Math.max(0, Math.abs(mouse.x - p.x) - p.w), Math.max(0, Math.abs(mouse.y - p.y) - p.h))

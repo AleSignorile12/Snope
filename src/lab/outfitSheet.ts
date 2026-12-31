@@ -1,5 +1,6 @@
 import type { TimeId } from '../look/palettes'
 import { BOARDS, type BoardId, type Ride } from '../rider/board'
+import { OUTFITS } from '../rider/outfits'
 import type { Outfit } from '../rider/rider'
 import { SHAPES } from '../rider/shapes'
 import { surprise } from '../rider/wardrobe'
@@ -19,7 +20,7 @@ export const seeded = (seed: number) => () => {
 const POSES: [string, Ask, number][] = [['Riding', {}, 0], ['Carving', { carve: 1 }, 0], ['Grab', { grab: 1, lift: 1, high: 1.1 }, 1], ['Tuck', { crouch: 1 }, 0], ['Sitting', { sit: 1, go: 0 }, 0]]
 
 /** /lab?sheet=outfits&seed=1: twelve random outfits at game size, riding, carving, grabbing, tucked and sitting.
-    Takes &ride=skis and &time=night. */
+    Takes &ride=skis and &time=night; &ready=1 shows the ready outfits instead. */
 export function outfitSheet(app: HTMLElement, params: URLSearchParams) {
   const ride: Ride = params.get('ride') === 'skis' ? 'skis' : 'board'
   const [W, H, S] = [92, 124, 2]
@@ -27,8 +28,9 @@ export function outfitSheet(app: HTMLElement, params: URLSearchParams) {
   const shapes = (id: string) => ({ board: id, skis: id })
   const rnd = seeded(Number(params.get('seed') ?? 1))
   const one = <T>(list: T[]) => list[Math.floor(rnd() * list.length)]
-  const outfits = Array.from({ length: 12 }, (): Outfit => ({ look: surprise(rnd), board: one(Object.keys(BOARDS)) as BoardId, shapes: shapes(one(Object.keys(SHAPES[ride]))) }))
-  for (const [name, ask, n] of POSES) rows.push(outfits.map((wear, i) => ({ name: i ? String(i + 1) : name, wear, ask, n })))
+  const ready = Object.values(OUTFITS)
+  const outfits = params.has('ready') ? ready.map((o): Outfit => ({ look: o.look, board: o.board })) : Array.from({ length: 12 }, (): Outfit => ({ look: surprise(rnd), board: one(Object.keys(BOARDS)) as BoardId, shapes: shapes(one(Object.keys(SHAPES[ride]))) }))
+  for (const [name, ask, n] of POSES) rows.push(outfits.map((wear, i) => ({ name: params.has('ready') ? ready[i].name : i ? String(i + 1) : name, wear, ask, n })))
 
   const source = document.createElement('canvas')
   const stage = new Stage(source)
@@ -54,5 +56,5 @@ export function outfitSheet(app: HTMLElement, params: URLSearchParams) {
     g.fillText(shot.name, x + 6, y + 20)
   }))
   app.append(all)
-  void saveSheet(all, `outfits-${ride}`).then(() => (document.title = `done, ${worst} draw calls at most, ${stage.stats.triangles ?? '?'} triangles`))
+  void saveSheet(all, `outfits-${params.has('ready') ? 'ready-' : ''}${ride}`).then(() => (document.title = `done, ${worst} draw calls at most, ${stage.stats.triangles ?? '?'} triangles`))
 }

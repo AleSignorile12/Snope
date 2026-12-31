@@ -33,7 +33,7 @@ const CLIPS: Clip[] = [
   { name: 'sit', width: 440, seconds: 7.5, shots: day('alps'), at: (t) => [t, seated()] },
   {
     name: 'outfits', width: 480, seconds: 10, at: (t) => riding(jumpAt() - 0.35)(t % 2),
-    shots: Object.values(OUTFITS).map((fit, i) => ({ place: (['norway', 'alps', 'patagonia', 'japan', 'alps'] as const)[i], light: (['day', 'night', 'day', 'golden', 'day'] as const)[i], ride: i % 2 ? 'skis' : 'board', fit })),
+    shots: Object.values(OUTFITS).map((fit, i) => ({ place: (['norway', 'alps', 'patagonia', 'japan', 'alps'] as const)[i % 5], light: (['day', 'night', 'day', 'golden', 'day'] as const)[i % 5], ride: i % 2 ? 'skis' : 'board', fit })),
   },
   place('alps', 'board', 11), place('japan', 'skis', 11), place('norway', 'board', 11), place('patagonia', 'skis', 11),
 ]

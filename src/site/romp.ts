@@ -1,7 +1,8 @@
 import type { Ride } from '../rider/board'
 import { NO_TRACK, type Pose } from '../rider/pose'
 import { actPose, type Act } from '../rider/preview'
-import { DOWN, RISE, Settling } from '../game/settling'
+import { Drift } from '../game/drift'
+import { RISE, Settling } from '../game/settling'
 import { Picker } from '../game/takes'
 
 const TRICKS: Record<Ride, Act[]> = {
@@ -14,6 +15,9 @@ const [UP, LAND, OVER, PACE] = [0.7, 2.5, 3.3, 1.3]
 const ACROSS = 1.2
 /** Hits this close together, in seconds, add up. The third one knocks them over. */
 const PATIENCE = 6
+/** Knocked out of the air they come down fast, in metres and seconds. */
+const WEIGHT = 13
+const round = (a: number) => Math.round(a / (Math.PI * 2)) * Math.PI * 2
 const ease = (from: number, to: number, rate: number, dt: number) => to + (from - to) * Math.exp(-rate * dt)
 
 /** The rider playing in the snow at the bottom of the page. Widths are in picture pixels; knows nothing about drawing. */
@@ -24,7 +28,11 @@ export class Romp {
   /** Seconds of sitting left. They start out admiring the view. */
   rest = 4
   private act: { act: Act; t: number } | null = null
-  private down = 0
+  private drift = new Drift()
+  private press = false
+  /** What was still going on when they were knocked out of the air. */
+  private loose = { y: 0, vy: 0, spin: 0, flip: 0, curl: 0, grab: 0 }
+  private last: Pose | null = null
   private speed = 0
   private turns = 0
   private hits = 0
@@ -34,7 +42,7 @@ export class Romp {
   private settling = new Settling()
   private picker = new Picker()
 
-  constructor(private wide: number, private ride: () => Ride, private tell: (what: 'land' | 'up') => void) {
+  constructor(private wide: number, private ride: () => Ride, private tell: (what: 'land' | 'thud' | 'free' | 'up') => void) {
     this.x = wide * 0.3
   }
 
@@ -54,7 +62,15 @@ export class Romp {
     return !!this.act && this.act.t > UP && this.act.t < LAND
   }
   get lying() {
-    return this.down > 0
+    return this.drift.down > 0
+  }
+  /** Under the snow until someone digs. */
+  get digging() {
+    return this.drift.digging
+  }
+  /** One scoop, taken at the next step. */
+  scoop() {
+    this.press = true
   }
   /** Pixels a second, right is plus. */
   get going() {
@@ -84,8 +100,10 @@ export class Romp {
       this.settling.touch(7)
       return false
     }
+    const { y = 0, spin = 0, flip = 0, curl = 0, grab = 0 } = this.last ?? {}
+    this.loose = { y, vy: y > 0 ? -1.5 : 0, spin, flip, curl, grab }
     this.act = null
-    this.down = DOWN
+    this.drift.fall()
     return true
   }
 
@@ -93,11 +111,12 @@ export class Romp {
     this.sinceHit += dt
     this.rest = Math.max(0, this.rest - dt)
     const before = this.heading
-    if (this.down > 0) {
-      this.down -= dt
+    if (this.lying) {
+      if (this.drift.step(dt, this.press, this.loose.y > 0)) this.tell('free')
+      this.drop(dt)
       this.speed = ease(this.speed, 0, 3, dt)
-      if (this.down < RISE) this.heading = ease(this.heading, 0, 3, dt)
-      if (this.down <= 0 && this.cross) {
+      if (this.drift.down < RISE) this.heading = ease(this.heading, 0, 3, dt)
+      if (!this.lying && this.cross) {
         this.cross = false
         this.tell('up')
       }
@@ -120,22 +139,37 @@ export class Romp {
         if (this.act.t > OVER) this.act = null
       }
     }
+    this.press = false
     this.x += this.going * dt
     this.x = Math.max(20, Math.min(this.wide - 20, this.x))
 
-    const lying = this.down > 0
-    const air = this.flying
-    this.settling.step(dt, { air, down: this.down, resting: this.rest > 0 && this.speed < 0.15 })
+    const { lying, loose } = this
+    const air = this.flying || (lying && loose.y > 0)
+    this.settling.step(dt, { air, down: this.drift.down, resting: this.rest > 0 && this.speed < 0.15 })
     const slow = this.settling.pose
     const base = actPose(this.act?.act ?? {}, this.act ? this.act.t : OVER)
     const pose: Pose = {
-      ...base, ...slow,
+      ...base, ...slow, ...this.drift.pose, ...(lying ? { y: loose.y, spin: loose.spin, flip: loose.flip, curl: loose.curl, grab: loose.grab, move: this.last?.move, air } : {}),
       // Metres for the wind in the scarf: more than on screen, so it streams.
       x: this.x / 14, speed: this.speed * 8, heading: this.heading, trailX: () => NO_TRACK,
       carve: air || lying ? 0 : Math.max(-1, Math.min(1, ((before - this.heading) / Math.max(dt, 0.001)) * 0.45)),
       land: Math.max(base.land ?? 0, slow.land ?? 0), take: this.picker.take,
     }
     this.picker.step(pose)
-    return pose
+    return (this.last = pose)
+  }
+
+  /** Out of the air and into the snow, while the turn they were in runs out. */
+  private drop(dt: number) {
+    const { loose } = this
+    if (loose.y > 0) {
+      loose.vy -= WEIGHT * dt
+      loose.y = Math.max(0, loose.y + loose.vy * dt)
+      if (!loose.y) this.tell('thud')
+    }
+    loose.spin = ease(loose.spin, round(loose.spin), 3, dt)
+    loose.flip = ease(loose.flip, round(loose.flip), 8, dt)
+    loose.curl = ease(loose.curl, 0, 12, dt)
+    loose.grab = ease(loose.grab, 0, 12, dt)
   }
 }
